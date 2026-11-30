@@ -1,31 +1,62 @@
 import pandas as pd
 import numpy as np
+import librosa
+
+DATA_PREFIX = "../data"
+
+GENRE = 'genre_deezer'
+
+DEEZER_ID = 'deezer_id'
+
+DEFAULT_SIZE = 10
+DEFAULT_START = 0
+
+DEFAULT_SAMPLING_RATE = 22050
+
+MP3 = 'mp3'
+SPECTOGRAM = 'spectogram'
+
+LOCAL_IDS = pd.read_csv(f"{DATA_PREFIX}/mini_ids.csv")[DEEZER_ID].to_list()
 
 
-d_id = 'deezer_id'
+# Main function
 
-data_prefix = "../data"
+def load_data(*,
+              size=DEFAULT_SIZE, start=DEFAULT_START,
+              input=MP3,
+              target =GENRE,
+              from_local=True):
+    f'''load {size} X, y elements from the data, with y the specified {target}
+    {input} : either 'mp3' or 'spectogram'
+    '''
+    if from_local:
+        X = None
+        if input == MP3:
+            X = load_mp3s(size, start)
+        if input == SPECTOGRAM:
+            X = load_spectrograms(size, start)
+        y = load_target(LOCAL_IDS[start:start+size], target)
+        return X, y
 
-local_ids = pd.read_csv(f"{data_prefix}/mini_ids.csv")[d_id].to_list()
+# Target
 
-def load_target(ids, target ='genre_deezer'):
+def load_target(ids, target=GENRE):
     ''' load the feature csv with relevant targets from the metadata csv'''
-    df = pd.read_csv(f"{data_prefix}/metadata.csv")
-    mask = df[d_id].isin(ids)
+    df = pd.read_csv(f"{DATA_PREFIX}/metadata.csv")
+    mask = df[DEEZER_ID].isin(ids)
     return df[mask][[target]]
 
+# Inputs
 
-
-def load_spectrograms(size=10, start=0):
+def load_spectrograms(size=DEFAULT_SIZE, start=DEFAULT_START):
     return np.array([
-        np.load(f'{data_prefix}/melspec/{id}.npy')
-        for id in local_ids[start:start+size]
+        np.load(f'{DATA_PREFIX}/melspec/{id}.npy')
+        for id in LOCAL_IDS[start:start+size]
     ])
 
-def load_data(size=10, start=0, target ='genre_deezer', from_local=True):
-    f'''load {size} X, y elements from the data, with y the specified {target}'''
-    if from_local:
-        specs = load_spectrograms(size, start)
-        df = load_target(local_ids[start:start+size], target)
-
-        return specs, df
+def load_mp3s(size=DEFAULT_SIZE, start=DEFAULT_START,
+              sampling_rate= DEFAULT_SAMPLING_RATE):
+    return [
+        librosa.load(f'{DATA_PREFIX}/mp3/{id}.mp3', sr=sampling_rate)[0]
+        for id in LOCAL_IDS[start:start+size]
+    ]
