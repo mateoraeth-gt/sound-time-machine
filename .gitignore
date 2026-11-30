@@ -8,3 +8,14 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Environnement
+.env
+
+# Notebooks
+*.ipynb
+
+# Data
+*.csv
+*.mp3
+*.npy
