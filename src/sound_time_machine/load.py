@@ -40,7 +40,7 @@ def load_data(*,
 
 # Target
 
-def load_target(ids, target=GENRE):
+def load_target(ids: list[str], target=GENRE) -> pd.DataFrame:
     ''' load the feature csv with relevant targets from the metadata csv'''
     df = pd.read_csv(f"{DATA_PREFIX}/metadata.csv")
     mask = df[DEEZER_ID].isin(ids)
@@ -48,14 +48,14 @@ def load_target(ids, target=GENRE):
 
 # Inputs
 
-def load_spectrograms(size=DEFAULT_SIZE, start=DEFAULT_START):
+def load_spectrograms(size=DEFAULT_SIZE, start=DEFAULT_START) -> np.ndarray:
     return np.array([
         np.load(f'{DATA_PREFIX}/melspec/{id}.npy')
         for id in LOCAL_IDS[start:start+size]
     ])
 
 def load_mp3s(size=DEFAULT_SIZE, start=DEFAULT_START,
-              sampling_rate= DEFAULT_SAMPLING_RATE):
+              sampling_rate= DEFAULT_SAMPLING_RATE) -> list[np.ndarray]:
     return [
         librosa.load(f'{DATA_PREFIX}/mp3/{id}.mp3', sr=sampling_rate)[0]
         for id in LOCAL_IDS[start:start+size]
