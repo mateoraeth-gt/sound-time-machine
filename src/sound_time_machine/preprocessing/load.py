@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 import librosa
 
-DATA_PREFIX = "../data"
+DATA_PREFIX = "./data"
 
 GENRE = 'genre_deezer'
 

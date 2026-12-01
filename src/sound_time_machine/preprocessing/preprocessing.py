@@ -1,6 +1,10 @@
 import numpy as np
 import librosa
 import matplotlib.pyplot as plt
+from sklearn.preprocessing import LabelEncoder
+from keras.ops import expand_dims
+from keras.utils import to_categorical
+
 
 
 HOP_LENGTH = 512
@@ -56,3 +60,20 @@ def plot_mel_spectrogram(mel_spect: np.ndarray, sr: int):
     librosa.display.specshow(mel_spect, y_axis='mel', fmax=8000, x_axis='time');
     plt.title('Mel Spectrogram');
     plt.colorbar(format='%+2.0f dB');
+
+# Encoding Features & Targets
+
+def features_encoding(X=list):
+    '''
+    Allow to encode the samples numpy array into a normalized and ready-to-use numpy array
+    '''
+    X_fourier = (np.array([signal_to_spectrogram(x) for x in X]))/255
+    X_scaled = expand_dims(X_fourier, 3)
+    return X_scaled
+
+def target_encoding(y=pd.DataFrame):
+    '''
+    Categorical encoding for targets
+    '''
+    encoder = LabelEncoder()
+    return encoder.fit_transform(y)
