@@ -99,3 +99,6 @@ model/*
 *.parquet
 *.mp3
 *.npy
+
+# Mac user
+.DS_Store
