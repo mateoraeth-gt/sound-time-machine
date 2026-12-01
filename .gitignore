@@ -19,3 +19,6 @@ wheels/
 *.csv
 *.mp3
 *.npy
+
+# Mac user
+.DS_Store
