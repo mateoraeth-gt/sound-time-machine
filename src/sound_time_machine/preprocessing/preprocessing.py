@@ -1,6 +1,12 @@
 import numpy as np
+import pandas as pd
 import librosa
 import matplotlib.pyplot as plt
+from sklearn.preprocessing import LabelEncoder
+from keras.ops import expand_dims
+from keras.utils import to_categorical
+
+
 from sound_time_machine.load import DEFAULT_SAMPLING_RATE
 
 HOP_LENGTH = 512
@@ -26,7 +32,7 @@ def signal_to_spectrogram(data_signal: np.ndarray) -> np.ndarray:
         A spectogram
     """
     spec = signal_to_fft(data_signal)
-    spec = librosa.amplitude_to_db(spec, ref=np.max)
+    spec = np.array(librosa.amplitude_to_db(spec, ref=np.max))
     return spec
 
 
@@ -60,7 +66,6 @@ def plot_mel_spectrogram(mel_spect: np.ndarray, sr: int):
     librosa.display.specshow(mel_spect, y_axis='mel', fmax=8000, x_axis='time');
     plt.title('Mel Spectrogram');
     plt.colorbar(format='%+2.0f dB');
-
 
 def manage_signals_file_sizes(
     signals: list[np.ndarray],
@@ -136,3 +141,21 @@ def fill_signal_with(
             axis=0
         )
     return signal
+
+
+# Encoding Features & Targets
+
+def features_encoding(X=list):
+    '''
+    Allow to encode the samples numpy array into a normalized and ready-to-use numpy array
+    '''
+    X_fourier = (np.array([signal_to_spectrogram(x) for x in X]))/255
+    X_scaled = expand_dims(X_fourier, 3)
+    return X_scaled
+
+def target_encoding(y=pd.DataFrame):
+    '''
+    Categorical encoding for targets
+    '''
+    encoder = LabelEncoder()
+    return encoder.fit_transform(y)
