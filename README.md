@@ -1,4 +1,6 @@
-# Sound Time Machine — dataset
+# Sound Time Machine
+
+## dataset
 
 - 21,903 morceaux (1932–2026), 9,020 artistes.<br>
 - Audio analysé (descripteurs + mel-spectrogramme) : 21,891 morceaux.<br>
@@ -19,3 +21,6 @@
 - `mp3/<deezer_id>.mp3` : extrait officiel Deezer de 30s (pour les modèles pré-entraînés qui veulent le son brut).
 
 - `sample_links.csv` : 444 liens de samples (`src_deezer_id` = morceau samplé, `dst_deezer_id` = morceau qui sample), source MusicBrainz et/ou WhoSampled.
+
+## Data Analysis
+- sur [genre](doc/genre.md)
