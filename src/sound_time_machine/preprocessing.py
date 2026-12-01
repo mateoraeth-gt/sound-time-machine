@@ -22,7 +22,7 @@ def signal_to_spectrogram(data_signal: np.ndarray) -> np.ndarray:
         A spectogram
     """
     spec = signal_to_fft(data_signal)
-    spec = librosa.amplitude_to_db(spec, ref=np.max)
+    spec = np.array(librosa.amplitude_to_db(spec, ref=np.max))
     return spec
 
 
