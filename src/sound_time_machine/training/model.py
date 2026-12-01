@@ -39,11 +39,11 @@ def initialize_baseline_model():
     return model
 
 
-def model_fit(model):
+def model_fit(model, X, y):
 
     return model.fit(
-        x=X_train_scaled,
-        y=encoded_target_train,
+        x=X,
+        y=y,
         batch_size=1,
         epochs=10,
         verbose=1

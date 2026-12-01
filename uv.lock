@@ -3,16 +3,16 @@ revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'win32'",
-    "python_full_version == '3.14.*' and sys_platform == 'win32'",
     "python_full_version >= '3.15' and sys_platform == 'emscripten'",
-    "python_full_version == '3.14.*' and sys_platform == 'emscripten'",
     "python_full_version >= '3.15' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.14.*' and sys_platform == 'win32'",
+    "python_full_version == '3.14.*' and sys_platform == 'emscripten'",
     "python_full_version == '3.14.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
     "python_full_version == '3.13.*' and sys_platform == 'win32'",
-    "python_full_version < '3.13' and sys_platform == 'win32'",
     "python_full_version == '3.13.*' and sys_platform == 'emscripten'",
-    "python_full_version < '3.13' and sys_platform == 'emscripten'",
     "python_full_version == '3.13.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.13' and sys_platform == 'win32'",
+    "python_full_version < '3.13' and sys_platform == 'emscripten'",
     "python_full_version < '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
@@ -2153,9 +2153,6 @@ wheels = [
 name = "sound-time-machine"
 version = "0.1.0"
 source = { editable = "." }
-dependencies = [
-    { name = "tensorflow" },
-]
 
 [package.dev-dependencies]
 dev = [
@@ -2168,10 +2165,10 @@ dev = [
     { name = "mutagen" },
     { name = "numpy" },
     { name = "pandas" },
+    { name = "tensorflow" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "tensorflow", specifier = ">=2.22.0" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -2184,6 +2181,7 @@ dev = [
     { name = "mutagen", specifier = ">=1.48.1" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "pandas", specifier = ">=3.1.1" },
+    { name = "tensorflow", specifier = ">=2.22.0" },
 ]
 
 [[package]]
