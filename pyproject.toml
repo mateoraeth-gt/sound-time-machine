@@ -28,5 +28,10 @@ dev = [
     "mutagen>=1.48.1",
     "numpy>=2.5.5",
     "pandas>=3.1.1",
+<<<<<<< HEAD
+=======
+    "seaborn>=0.13.2",
+    "tabulate>=0.10.0",
+>>>>>>> master
     "tensorflow>=2.22.0"
 ]
