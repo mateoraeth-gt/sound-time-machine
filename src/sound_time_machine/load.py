@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 import librosa
+from typing import Tuple
 
 DATA_PREFIX = "./data"
 
@@ -25,7 +26,8 @@ def load_data(*,
               size=DEFAULT_SIZE, start=DEFAULT_START,
               input=MP3,
               target =GENRE,
-              from_local=True):
+              from_local=True
+    ) -> Tuple[list[np.array], pd.DataFrame]:
     f'''load {size} X, y elements from the data, with y the specified {target}
     {input} : either 'mp3' or 'spectogram'
     '''

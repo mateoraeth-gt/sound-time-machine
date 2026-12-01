@@ -7,9 +7,14 @@ from keras.ops import expand_dims
 from keras.utils import to_categorical
 
 
+from sound_time_machine.load import DEFAULT_SAMPLING_RATE
 
 HOP_LENGTH = 512
 N_FFT = 2048
+
+MAX_SECONDS = 30
+MIN_SECONDS = 25
+FILL_SIGNAL_VALUE = -1.0
 
 
 def signal_to_fft(data_signal: np.ndarray) -> np.ndarray:
@@ -61,6 +66,82 @@ def plot_mel_spectrogram(mel_spect: np.ndarray, sr: int):
     librosa.display.specshow(mel_spect, y_axis='mel', fmax=8000, x_axis='time');
     plt.title('Mel Spectrogram');
     plt.colorbar(format='%+2.0f dB');
+
+def manage_signals_file_sizes(
+    signals: list[np.ndarray],
+    force_max_size: bool = True,
+    max_seconds: int = MAX_SECONDS,
+    min_seconds: int = MIN_SECONDS,
+    fill_signal: bool = True,
+    fill_value: int = FILL_SIGNAL_VALUE,
+    ) -> np.ndarray:
+    """This function uniformize the signals sizes.
+    NB: this function assumes the files has been loaded with a fixed
+    sampling rate of load.DEFAULT_SAMPLING_RATE value
+
+    Returns:
+        A np.ndarray of the selected and resized signals."""
+
+    new_signals = []
+
+    min_signal_size = DEFAULT_SAMPLING_RATE * min_seconds
+
+    for signal in signals:
+
+        if force_max_size:
+            signal = cut_signal_to(signal=signal)
+
+        if fill_signal:
+            signal = fill_signal_with(
+                signal=signal,
+                sample_rate=DEFAULT_SAMPLING_RATE,
+                fill_value=fill_value,
+                max_seconds=max_seconds,
+                min_seconds=min_seconds,
+            )
+
+        # case the signal lenght is less than min_second_size,
+        #  --> we do not take it into consideration
+        #  --> otherwise we append the signal to final list
+        if len(signal) > min_signal_size:
+            new_signals.append(signal.tolist())
+
+    return np.array(new_signals)
+
+
+def cut_signal_to(
+    signal,
+    sample_rate: int = DEFAULT_SAMPLING_RATE,
+    max_seconds: int = MAX_SECONDS
+) -> np.ndarray:
+    """In case signal length is upper than max_bit_size, we cut the signal"""
+    max_signal_size = sample_rate * max_seconds
+
+    if len(signal) > max_signal_size:
+        signal = signal[:max_signal_size]
+
+    return signal
+
+
+def fill_signal_with(
+    signal: np.ndarray,
+    sample_rate: int = DEFAULT_SAMPLING_RATE,
+    max_seconds: int = MAX_SECONDS,
+    min_seconds: int = MIN_SECONDS,
+    fill_value: int = FILL_SIGNAL_VALUE,
+) -> np.ndarray:
+    """In case the signal is in between MAX_SECONDS and MIN_SECONDS values, we fill it with fill value"""
+    max_signal_size = sample_rate * max_seconds
+    min_signal_size = sample_rate * min_seconds
+
+    if len(signal) > min_signal_size and len(signal) < max_signal_size:
+        fill_numbers = max_signal_size - len(signal)
+        signal = np.concatenate(
+            (signal, np.ones(fill_numbers) * fill_value),
+            axis=0
+        )
+    return signal
+
 
 # Encoding Features & Targets
 
