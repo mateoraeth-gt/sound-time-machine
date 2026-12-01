@@ -56,6 +56,3 @@ def plot_mel_spectrogram(mel_spect: np.ndarray, sr: int):
     librosa.display.specshow(mel_spect, y_axis='mel', fmax=8000, x_axis='time');
     plt.title('Mel Spectrogram');
     plt.colorbar(format='%+2.0f dB');
-
-
-def
