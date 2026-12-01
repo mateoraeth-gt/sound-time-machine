@@ -44,7 +44,7 @@ def load_target(ids: list[str], target=GENRE) -> pd.DataFrame:
     ''' load the feature csv with relevant targets from the metadata csv'''
     df = pd.read_csv(f"{DATA_PREFIX}/metadata.csv")
     mask = df[DEEZER_ID].isin(ids)
-    return df[mask][[target]]
+    return df[mask][[DEEZER_ID, target]].set_index(DEEZER_ID)
 
 # Inputs
 
