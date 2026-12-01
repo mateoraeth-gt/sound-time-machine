@@ -12,7 +12,7 @@ import numpy as np
 
 # Baseline model
 
-def initialize_baseline_model():
+def initialize_first_model():
 
     '''
     Model architecture and compiling
