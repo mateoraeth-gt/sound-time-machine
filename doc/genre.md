@@ -33,6 +33,4 @@
 |     2010 |     236 |                52 |            170 |           59 |     145 |      81 |   190 |        270 |   955 |       57 |    295 |             835 |
 |     2020 |     269 |                93 |            413 |           52 |     263 |      99 |   172 |        243 |   562 |      138 |    248 |            1048 |
 
-![Violin des genres par décade](img/genre_decade_violin.png)
-
 ![Heatmap décade/genre](img/genre_decade_heatmap.png)

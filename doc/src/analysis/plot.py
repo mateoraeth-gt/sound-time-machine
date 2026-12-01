@@ -15,13 +15,6 @@ def genres_histogram():
     plt.subplots(figsize=(16, 8))
     sns.histplot(data=metadata_df, x=GENRE, hue=GENRE)
 
-def genres_decades_violin():
-    sns.catplot(
-        data=metadata_df,
-        x="decade", y="genre_deezer", hue="genre_deezer",
-        kind="violin", inner=None,
-        )
-
 def genres_decades_heatmap():
     table = genres_decades_table()
     plt.subplots(figsize=(12, 8))
