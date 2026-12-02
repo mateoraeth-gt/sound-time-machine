@@ -58,7 +58,7 @@ def load_spectrograms(size=DEFAULT_SIZE, start=DEFAULT_START) -> np.ndarray:
 
 def load_mp3s(size=DEFAULT_SIZE, start=DEFAULT_START,
               sampling_rate= DEFAULT_SAMPLING_RATE) -> np.ndarray:
-    return np.array([
+    return [
         librosa.load(f'{DATA_PREFIX}/mp3/{id}.mp3', sr=sampling_rate)[0]
         for id in LOCAL_IDS[start:start+size]
-    ])
+    ]
