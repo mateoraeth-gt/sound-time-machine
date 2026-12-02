@@ -12,7 +12,6 @@ Utilisation :
 
 import os
 import tempfile
-
 import librosa
 import numpy as np
 from google.cloud import storage
