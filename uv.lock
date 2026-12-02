@@ -1789,6 +1789,9 @@ wheels = [
 name = "sound-time-machine"
 version = "0.1.0"
 source = { editable = "." }
+dependencies = [
+    { name = "librosa" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -1804,6 +1807,7 @@ dev = [
 ]
 
 [package.metadata]
+requires-dist = [{ name = "librosa", specifier = ">=1.0.1" }]
 
 [package.metadata.requires-dev]
 dev = [
