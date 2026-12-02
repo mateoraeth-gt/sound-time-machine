@@ -44,7 +44,7 @@ def model_fit(model, X, y):
     return model.fit(
         x=X,
         y=y,
-        batch_size=1,
+        batch_size=64,
         epochs=10,
         verbose=1
         )
