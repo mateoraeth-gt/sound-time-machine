@@ -19,10 +19,10 @@ BINS={
     DECADE:10
 }
 
-def feature_histogram(feature=GENRE):
+def target_histogram(target=GENRE):
     plt.subplots(figsize=(16, 8))
-    sns.histplot(data=metadata_df, x=feature, hue=feature,
-                 bins=BINS[feature], palette='rainbow')
+    sns.histplot(data=metadata_df, x=target, hue=target,
+                 bins=BINS[target], palette='rainbow')
 
 def genres_decades_heatmap():
     table = genres_decades_table()
@@ -34,11 +34,11 @@ VMAX={
     DECADE:1
 }
 
-def feature_correlation(feature=GENRE):
-    multi_feature_artists = multifeatures_artists(feature)
+def target_correlation(target=GENRE):
+    multi_target_artists = multitargets_artists(target)
     sns.heatmap(
-        multi_feature_artists.drop(columns=[f'nb_{feature}']).corr(),
-        cmap='plasma', vmax=VMAX[feature]
+        multi_target_artists.drop(columns=[f'nb_{target}']).corr(),
+        cmap='plasma', vmax=VMAX[target]
         )
 
 # Data
@@ -48,11 +48,11 @@ def decade_genre():
     decade_df = decade_df.reset_index()
     return decade_df.rename(columns={0:"count"})
 
-def multifeatures_artists(feature=GENRE):
-    artists_feature_df= pd.crosstab(metadata_df[ARTIST], metadata_df[feature])
-    artists_feature_df[f'nb_{feature}'] = artists_feature_df.replace(0, np.nan).count(axis=1)
-    mask = artists_feature_df[f'nb_{feature}'] > 1
-    return artists_feature_df[mask]
+def multitargets_artists(target=GENRE):
+    artists_target_df= pd.crosstab(metadata_df[ARTIST], metadata_df[target])
+    artists_target_df[f'nb_{target}'] = artists_target_df.replace(0, np.nan).count(axis=1)
+    mask = artists_target_df[f'nb_{target}'] > 1
+    return artists_target_df[mask]
 
 
 # Markdown
@@ -60,6 +60,6 @@ def multifeatures_artists(feature=GENRE):
 def genres_decades_table():
     return pd.crosstab(metadata_df[DECADE], metadata_df[GENRE])
 
-def multi_feature_artists(feature=GENRE):
-    df = multifeatures_artists(feature)
-    return df[f'nb_{feature}'].value_counts()
+def multi_target_artists(target=GENRE):
+    df = multitargets_artists(target)
+    return df[f'nb_{target}'].value_counts()
