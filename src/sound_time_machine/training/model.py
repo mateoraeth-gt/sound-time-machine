@@ -1,0 +1,56 @@
+# Data
+
+import pandas as pd
+import numpy as np
+import joblib
+
+# Deep Learning
+
+from keras import Sequential, Input, layers
+import numpy as np
+
+
+# Baseline model
+
+def initialize_first_model():
+
+    '''
+    Model architecture and compiling
+    '''
+
+    model = Sequential([
+        Input(shape=(1025,1292,1)),
+        layers.Conv2D(8, (4,4), activation='relu', padding='same'),
+        layers.MaxPool2D(pool_size=(2,2)),
+        layers.Conv2D(16, (3,3), activation='relu'),
+        layers.MaxPool2D(pool_size=(2,2)),
+        layers.Flatten(),
+        layers.Dense(10, activation='relu'),
+        layers.Dense(1, activation='softmax')
+    ]
+    )
+
+    model.compile(
+        loss='categorical_crossentropy',
+        optimizer='adam',
+        metrics=['accuracy']
+    )
+
+    return model
+
+
+def model_fit(model, X, y):
+
+    return model.fit(
+        x=X,
+        y=y,
+        batch_size=64,
+        epochs=10,
+        verbose=1
+        )
+
+
+def load_model(model_path):
+    """Load a model from a given path."""
+
+    return joblib.load(model_path)
