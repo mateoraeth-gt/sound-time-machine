@@ -20,11 +20,7 @@ def initialize_first_model():
     '''
 
     model = Sequential([
-<<<<<<< HEAD
-        Input(shape=(128,1292,1)),
-=======
         Input(shape=(128, 1292, 1)),
->>>>>>> master
         layers.Conv2D(8, (4,4), activation='relu', padding='same'),
         layers.MaxPool2D(pool_size=(2,2)),
         layers.Conv2D(16, (3,3), activation='relu'),
