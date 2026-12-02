@@ -24,3 +24,4 @@
 
 ## Data Analysis
 - sur [genre](doc/genre.md)
+- sur [décennie](doc/decade.md)

@@ -34,3 +34,45 @@
 |     2020 |     269 |                93 |            413 |           52 |     263 |      99 |   172 |        243 |   562 |      138 |    248 |            1048 |
 
 ![Heatmap décade/genre](img/genre_decade_heatmap.png)
+
+## Genre par artiste
+
+9020 artistes, dont 1134 (13%) multigenre
+
+|   nb_genres |   count |
+|------------:|--------:|
+|           2 |     953 |
+|           3 |     151 |
+|           4 |      27 |
+|           6 |       2 |
+|           5 |       1 |
+
+- Shakira a 6 genres
+- Sean Paul et Chris Brown ont 5 genres
+
+## Genres entre eux
+
+| artist               |   Autre |   Chanson/Variété |   Folk/Country |   Jazz/Blues |   Latin |   Monde |   Pop |   R&B/Soul |   Rap |   Reggae |   Rock |   Électro/Dance |   nb_genres |
+|:---------------------|--------:|------------------:|---------------:|-------------:|--------:|--------:|------:|-----------:|------:|---------:|-------:|----------------:|------------:|
+| 112                  |       0 |                 0 |              0 |            0 |       0 |       0 |     0 |          7 |     1 |        0 |      0 |               0 |           2 |
+| 113                  |       0 |                 0 |              0 |            0 |       0 |       0 |     1 |          0 |     6 |        0 |      0 |               0 |           2 |
+| 2 Chainz             |       1 |                 0 |              0 |            0 |       0 |       0 |     0 |          0 |     3 |        0 |      0 |               0 |           2 |
+| 2 Unlimited          |       0 |                 0 |              0 |            0 |       0 |       0 |     5 |          0 |     0 |        0 |      0 |               3 |           2 |
+| ? and the Mysterians |       0 |                 0 |              0 |            0 |       0 |       0 |     1 |          0 |     0 |        0 |      1 |               0 |           2 |
+| A Taste of Honey     |       0 |                 0 |              0 |            0 |       0 |       0 |     2 |          1 |     0 |        0 |      0 |               0 |           2 |
+| AC/DC                |       2 |                 0 |              0 |            0 |       0 |       0 |     0 |          0 |     0 |        0 |     18 |               0 |           2 |
+| ANNA                 |       1 |                 0 |              0 |            0 |       0 |       0 |     0 |          0 |     0 |        0 |      0 |               2 |           2 |
+| Aaliyah              |       0 |                 0 |              0 |            0 |       0 |       0 |     1 |          8 |     3 |        0 |      0 |               0 |           3 |
+| Aaron Frazer         |       0 |                 0 |              0 |            0 |       0 |       0 |     0 |          2 |     0 |        0 |      2 |               0 |           2 |
+| Aaron Neville        |       0 |                 0 |              0 |            0 |       0 |       0 |     1 |          1 |     0 |        0 |      0 |               0 |           2 |
+| Ace of Base          |       0 |                 0 |              0 |            0 |       0 |       0 |     7 |          0 |     0 |        0 |      0 |               1 |           2 |
+| Acker Bilk           |       0 |                 0 |              0 |            0 |       0 |       0 |     1 |          0 |     0 |        0 |      1 |               0 |           2 |
+| Adekunle Gold        |       0 |                 0 |              0 |            0 |       0 |       3 |     1 |          0 |     0 |        0 |      0 |               0 |           2 |
+| Adrian Younge        |       0 |                 0 |              0 |            1 |       0 |       0 |     0 |          1 |     0 |        0 |      0 |               0 |           2 |
+| Aerosmith            |       0 |                 0 |              0 |            0 |       0 |       0 |    13 |          0 |     0 |        0 |     10 |               0 |           2 |
+| Afrika Bambaataa     |       0 |                 0 |              0 |            0 |       0 |       0 |     0 |          0 |     1 |        0 |      0 |               3 |           2 |
+| After 7              |       0 |                 0 |              0 |            0 |       0 |       0 |     2 |          3 |     0 |        0 |      0 |               0 |           2 |
+| Air                  |       1 |                 0 |              0 |            0 |       0 |       0 |     0 |          0 |     0 |        0 |      0 |               4 |           2 |
+| Aitch                |       0 |                 0 |              0 |            0 |       0 |       0 |     0 |          0 |     3 |        0 |      0 |               1 |           2 |
+
+![Corrélation des genres](img/genre_correlation.png)
