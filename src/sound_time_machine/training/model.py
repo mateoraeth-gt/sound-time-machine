@@ -47,11 +47,9 @@ def model_fit(model, X, y):
     return model.fit(
         x=X,
         y=y,
-        batch_size=32,
-        validation_split=0.3,
-        callbacks=[es],
-        epochs=100,
-        verbose=True
+        batch_size=64,
+        epochs=10,
+        verbose=1
         )
 
 
