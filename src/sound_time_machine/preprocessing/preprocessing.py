@@ -17,6 +17,20 @@ MAX_SECONDS = 30
 MIN_SECONDS = 25
 FILL_SIGNAL_VALUE = -1.0
 DEEZER_ID = 'deezer_id'
+TARGET_GENRES = [
+    'Jazz/Blues',
+    'Rap',
+    'R&B/Soul',
+    'Rock',
+    'Pop',
+    'Électro/Dance',
+    'Reggae',
+    'Folk/Country',
+    'Latin',
+    'Chanson/Variété',
+    'Monde',
+    'Autre'
+    ]
 
 
 def signal_to_fft(data_signal: np.ndarray) -> np.ndarray:
@@ -147,12 +161,15 @@ def features_encoding(X:list):
     X_fourier_scaled = X_fourier/X_fourier.min()
     return X_fourier_scaled
 
-def target_encoding(y=pd.DataFrame):
+def target_encoding(y=pd.DataFrame, target_column='genre_deezer'):
     '''
     Categorical encoding for targets
     '''
     encoder = LabelEncoder()
-    return to_categorical(encoder.fit_transform(y))
+    encoder.fit(TARGET_GENRES)
+    y_encoded = to_categorical(encoder.tranform(y[target_column]))
+
+    return y_encoded, encoder
 
 
 def expanding_dims_for_model(X_train, X_test):
