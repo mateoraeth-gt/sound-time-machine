@@ -20,7 +20,7 @@ def initialize_first_model():
     '''
 
     model = Sequential([
-        Input(shape=(1025,1292,1)),
+        Input(shape=(128,1292,1)),
         layers.Conv2D(8, (4,4), activation='relu', padding='same'),
         layers.MaxPool2D(pool_size=(2,2)),
         layers.Conv2D(16, (3,3), activation='relu'),
@@ -47,11 +47,11 @@ def model_fit(model, X, y):
     return model.fit(
         x=X,
         y=y,
-        batch_size=1,
+        batch_size=32,
         validation_split=0.3,
         callbacks=[es],
-        epochs=10,
-        verbose=1
+        epochs=100,
+        verbose=True
         )
 
 
