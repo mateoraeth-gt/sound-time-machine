@@ -50,6 +50,8 @@ def model_fit(model, X, y):
         )
 
 
+### def evaluate_model(model, X_test, y_test):
+
 def load_model(model_path):
     """Load a model from a given path."""
 
