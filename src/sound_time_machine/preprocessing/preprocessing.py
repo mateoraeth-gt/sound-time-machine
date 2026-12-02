@@ -7,6 +7,7 @@ from keras.ops import expand_dims
 from keras.utils import to_categorical
 from typing import Tuple
 
+from sound_time_machine.params import TARGET_GENRES
 
 from sound_time_machine.load import DEFAULT_SAMPLING_RATE
 
@@ -17,20 +18,6 @@ MAX_SECONDS = 30
 MIN_SECONDS = 25
 FILL_SIGNAL_VALUE = -1.0
 DEEZER_ID = 'deezer_id'
-TARGET_GENRES = [
-    'Jazz/Blues',
-    'Rap',
-    'R&B/Soul',
-    'Rock',
-    'Pop',
-    'Électro/Dance',
-    'Reggae',
-    'Folk/Country',
-    'Latin',
-    'Chanson/Variété',
-    'Monde',
-    'Autre'
-    ]
 
 
 def signal_to_fft(data_signal: np.ndarray) -> np.ndarray:
@@ -167,9 +154,13 @@ def target_encoding(y=pd.DataFrame, target_column='genre_deezer'):
     '''
     encoder = LabelEncoder()
     encoder.fit(TARGET_GENRES)
+<<<<<<< HEAD
     y_encoded = to_categorical(encoder.transform(y[target_column]))
+=======
+    y_encoded = to_categorical(encoder.transform(y[target_column]), num_classes=len(TARGET_GENRES))
+>>>>>>> e86a25de93608f6b7615ef836bf2d30fdd697aa2
 
-    return y_encoded, encoder
+    return y_encoded
 
 
 def expanding_dims_for_model(X_train, X_test):
