@@ -34,3 +34,22 @@
 |     2020 |     269 |                93 |            413 |           52 |     263 |      99 |   172 |        243 |   562 |      138 |    248 |            1048 |
 
 ![Heatmap décade/genre](img/genre_decade_heatmap.png)
+
+## Genre par artiste
+
+9020 artistes, dont 1134 (13%) multigenre
+
+|   nb_genres |   count |
+|------------:|--------:|
+|           2 |     953 |
+|           3 |     151 |
+|           4 |      27 |
+|           6 |       2 |
+|           5 |       1 |
+
+- Shakira a 6 genres
+- Sean Paul et Chris Brown ont 5 genres
+
+## Genres entre eux
+
+![Corrélation des genres](img/genre_correlation.png)
