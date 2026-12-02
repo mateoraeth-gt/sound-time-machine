@@ -17,7 +17,7 @@ from sound_time_machine.preprocessing.preprocessing import (
 
 def evaluate_leakage_artists(X: list= None, y: pd.DataFrame = None, column_name: str = "artist"):
     """Function to evaluate data leakage on a specific colum_name"""
-    
+
     # Data load
     if X is None:
         X, y = load_data(size=50, start=0)
@@ -29,9 +29,6 @@ def evaluate_leakage_artists(X: list= None, y: pd.DataFrame = None, column_name:
     # Preprocessing
     X, y = manage_signals_file_sizes(X, y=y)
 
-    # X_encoded = features_encoding(X)
-    # y_encoded = target_encoding(y)
-
     # Train/Test Split
     X_train, X_test, y_train, y_test = train_test_split(
          X, y,
@@ -41,10 +38,12 @@ def evaluate_leakage_artists(X: list= None, y: pd.DataFrame = None, column_name:
      )
 
     X_train_encoded = features_encoding(X_train)
-    y_train_encoded = target_encoding(y_train)
     X_test_encoded = features_encoding(X_test)
+
+    y_train_encoded = target_encoding(y_train)
     y_test_encoded = target_encoding(y_test)
 
+    # NB expanding_dims_for_model a mettre dans model/feature_encoding
     X_train_encoded, X_test_encoded = expanding_dims_for_model(X_train_encoded, X_test_encoded)
 
     X_test_in_train, X_test_not_in_train, y_test_in_train, y_test_not_in_train = split_by_in_or_not(
@@ -60,7 +59,7 @@ def evaluate_leakage_artists(X: list= None, y: pd.DataFrame = None, column_name:
 
     return {
         f"Eval {column_name} In Train": eval_artist_in_train,
-        f"Eval {column_name} In Train": eval_artist_not_in_train,
+        f"Eval {column_name} not In Train": eval_artist_not_in_train,
     }
 
 

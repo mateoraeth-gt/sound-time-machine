@@ -40,15 +40,15 @@ def initialize_first_model():
     return model
 
 
-def model_fit(model, X, y):
+def model_fit(model, X, y, *, epochs: int = 1, batch_size: int = 1):
 
     es = EarlyStopping(patience=30, restore_best_weights=True)
 
     return model.fit(
         x=X,
         y=y,
-        batch_size=1,
-        epochs=10,
+        batch_size=batch_size,
+        epochs=epochs,
         verbose=1
         )
 

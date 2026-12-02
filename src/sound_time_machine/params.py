@@ -12,8 +12,8 @@ TARGET_GENRES = [
     'Latin',
     'Chanson/Variété',
     'Monde',
-    'Autre'
-    ]
+    'Autre',
+]
 
 
 BUCKET = os.environ.get("BUCKET")
