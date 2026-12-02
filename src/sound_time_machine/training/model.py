@@ -8,6 +8,7 @@ import joblib
 
 from keras import Sequential, Input, layers
 import numpy as np
+from keras.callbacks import EarlyStopping
 
 
 # Baseline model
@@ -41,6 +42,8 @@ def initialize_first_model():
 
 def model_fit(model, X, y):
 
+    es = EarlyStopping(patience=30, restore_best_weights=True)
+
     return model.fit(
         x=X,
         y=y,
@@ -48,6 +51,10 @@ def model_fit(model, X, y):
         epochs=10,
         verbose=1
         )
+
+
+def model_accuracy(model, X, y):
+    return f'Accuracy: {model.evaluate(X, y)[1]}'
 
 
 def load_model(model_path):
