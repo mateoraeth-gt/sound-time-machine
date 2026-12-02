@@ -2264,8 +2264,6 @@ wheels = [
 ]
 
 [[package]]
-<<<<<<< HEAD
-=======
 name = "tabulate"
 version = "0.10.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2275,7 +2273,6 @@ wheels = [
 ]
 
 [[package]]
->>>>>>> master
 name = "tensorflow"
 version = "2.22.0"
 source = { registry = "https://pypi.org/simple" }
