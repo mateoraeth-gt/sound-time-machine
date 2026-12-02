@@ -27,7 +27,7 @@ def initialize_first_model():
         layers.MaxPool2D(pool_size=(2,2)),
         layers.Flatten(),
         layers.Dense(10, activation='relu'),
-        layers.Dense(9, activation='softmax')
+        layers.Dense(12, activation='softmax')
     ]
     )
 
@@ -54,7 +54,7 @@ def model_fit(model, X, y):
 
 
 def model_accuracy(model, X, y):
-    return model.evaluate(X, y)[1]
+    return f'Accuracy: {model.evaluate(X, y)[1]}'
 
 
 def load_model(model_path):
