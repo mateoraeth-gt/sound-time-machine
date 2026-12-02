@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 from sklearn.preprocessing import LabelEncoder
 from keras.ops import expand_dims
 from keras.utils import to_categorical
+from typing import Tuple
 
 
 from sound_time_machine.load import DEFAULT_SAMPLING_RATE
@@ -15,6 +16,7 @@ N_FFT = 2048
 MAX_SECONDS = 30
 MIN_SECONDS = 25
 FILL_SIGNAL_VALUE = -1.0
+DEEZER_ID = 'deezer_id'
 
 
 def signal_to_fft(data_signal: np.ndarray) -> np.ndarray:
@@ -48,13 +50,14 @@ def signal_to_mel_spectrogram(data_signal: np.ndarray, sr: int) -> np.ndarray:
 
 
 def manage_signals_file_sizes(
-    signals: list[np.ndarray],
+    X: list[np.ndarray],
+    y: pd.DataFrame = None,
     force_max_size: bool = True,
     max_seconds: int = MAX_SECONDS,
     min_seconds: int = MIN_SECONDS,
     fill_signal: bool = True,
     fill_value: int = FILL_SIGNAL_VALUE,
-    ) -> np.ndarray:
+    ) -> Tuple[np.ndarray, pd.DataFrame]:
     """This function uniformize the signals sizes.
     NB: this function assumes the files has been loaded with a fixed
     sampling rate of load.DEFAULT_SAMPLING_RATE value
@@ -62,11 +65,15 @@ def manage_signals_file_sizes(
     Returns:
         A np.ndarray of the selected and resized signals."""
 
-    new_signals = []
+    new_X = []
 
     min_signal_size = DEFAULT_SAMPLING_RATE * min_seconds
 
-    for signal in signals:
+
+    if y is not None:
+        y_bis = y.reset_index(drop=False)
+
+    for idx, signal in enumerate(X):
 
         if force_max_size:
             signal = cut_signal_to(signal=signal)
@@ -80,13 +87,20 @@ def manage_signals_file_sizes(
                 min_seconds=min_seconds,
             )
 
-        # case the signal lenght is less than min_second_size,
-        #  --> we do not take it into consideration
-        #  --> otherwise we append the signal to final list
+        # case the signal lenght is upper than min_second_size,
+        #  --> we append the signal to final list
+        #  --> otherwise we do not take it into consideration
         if len(signal) > min_signal_size:
-            new_signals.append(signal.tolist())
+            new_X.append(signal.tolist())
+        else:
+            if y_bis is not None:
+                print(f"Delete deezer_id: {y_bis.iloc[idx][DEEZER_ID]}, at idx: {idx}: ")
+                y_bis = y_bis.drop([idx])
 
-    return np.array(new_signals)
+    if y is not None:
+        y_bis = y_bis.set_index(DEEZER_ID)
+
+    return np.array(new_X), y_bis
 
 
 def cut_signal_to(
@@ -125,7 +139,7 @@ def fill_signal_with(
 
 # Encoding Features & Targets
 
-def features_encoding(X=list):
+def features_encoding(X:list):
     '''
     Allow to encode the samples numpy array into a normalized and ready-to-use numpy array
     '''
