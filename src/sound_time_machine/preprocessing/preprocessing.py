@@ -41,33 +41,12 @@ def signal_to_spectrogram(data_signal: np.ndarray) -> np.ndarray:
 def signal_to_mel_spectrogram(data_signal: np.ndarray, sr: int) -> np.ndarray:
     mel_spect = librosa.feature.melspectrogram(
         y=data_signal,
-        sr=sr,
+        sr=DEFAULT_SAMPLING_RATE,
         n_fft=N_FFT,
         hop_length=HOP_LENGTH
     )
     mel_spect = librosa.power_to_db(mel_spect, ref=np.max)
     return mel_spect
-
-
-def plot_spectrum(fft: np.ndarray):
-    """Plot a Fast Fournier Transform spectrum"""
-    plt.plot(fft);
-    plt.title('Spectrum');
-    plt.xlabel('Frequency Bin');
-    plt.ylabel('Amplitude');
-
-
-def plot_spectogram(spec: np.ndarray, sr: int):
-    """Plot a spectrogram"""
-    librosa.display.specshow(spec, sr=sr, x_axis='time', y_axis='log');
-    plt.colorbar(format='%+2.0f dB');
-    plt.title('Spectrogram');
-
-
-def plot_mel_spectrogram(mel_spect: np.ndarray, sr: int):
-    librosa.display.specshow(mel_spect, y_axis='mel', fmax=8000, x_axis='time');
-    plt.title('Mel Spectrogram');
-    plt.colorbar(format='%+2.0f dB');
 
 
 def manage_signals_file_sizes(
@@ -164,13 +143,19 @@ def features_encoding(X:list):
     '''
     Allow to encode the samples numpy array into a normalized and ready-to-use numpy array
     '''
-    X_fourier = (np.array([signal_to_spectrogram(x) for x in X]))/255
-    X_scaled = expand_dims(X_fourier, 3)
-    return X_scaled
+    X_fourier = (np.array([signal_to_mel_spectrogram(x, sr=DEFAULT_SAMPLING_RATE) for x in X]))
+    X_fourier_scaled = X_fourier/X_fourier.min()
+    return X_fourier_scaled
 
 def target_encoding(y=pd.DataFrame):
     '''
     Categorical encoding for targets
     '''
     encoder = LabelEncoder()
-    return encoder.fit_transform(y)
+    return to_categorical(encoder.fit_transform(y))
+
+
+def expanding_dims_for_model(X_train, X_test):
+    X_train_scaled = expand_dims(X_train, 3)
+    X_test_scaled = expand_dims(X_test, 3)
+    return X_train_scaled, X_test_scaled
