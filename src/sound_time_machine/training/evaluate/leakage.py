@@ -11,14 +11,16 @@ from sound_time_machine.preprocessing.preprocessing import (
     manage_signals_file_sizes,
     features_encoding,
     target_encoding,
+    expanding_dims_for_model,
 )
 
 
-def evaluate_leakage_artists(X: list, y: pd.DataFrame, column_name: str = "artist"):
-    """Function to evaluate data leakage on a specific colum_name
-    """
+def evaluate_leakage_artists(X: list= None, y: pd.DataFrame = None, column_name: str = "artist"):
+    """Function to evaluate data leakage on a specific colum_name"""
+    
     # Data load
-    X, y = load_data(size=50, start=0)
+    if X is None:
+        X, y = load_data(size=50, start=0)
 
     # Get infromation which we suppose to create data leakage
     deezer_ids = y.index.unique().tolist()
@@ -32,19 +34,40 @@ def evaluate_leakage_artists(X: list, y: pd.DataFrame, column_name: str = "artis
 
     # Train/Test Split
     X_train, X_test, y_train, y_test = train_test_split(
-         X, y, #X_encoded, y_encoded,
+         X, y,
          test_size=0.3,
          random_state=42,
          shuffle=True,
      )
 
-    X_train = features_encoding(X_train)
-    y_train = target_encoding(y_train)
-    X_test = features_encoding(X_test)
-    y_test = target_encoding(y_test)
+    X_train_encoded = features_encoding(X_train)
+    y_train_encoded = target_encoding(y_train)
+    X_test_encoded = features_encoding(X_test)
+    y_test_encoded = target_encoding(y_test)
 
-    # Identify artists which are in the train set
-    # merge sur l'index deezer_id
+    X_train_encoded, X_test_encoded = expanding_dims_for_model(X_train_encoded, X_test_encoded)
+
+    X_test_in_train, X_test_not_in_train, y_test_in_train, y_test_not_in_train = split_by_in_or_not(
+        df_info, X_test_encoded, y_test_encoded, y_train, y_test
+    )
+
+    # Evaluate for each sub set of test
+    model = initialize_first_model()
+    model_fit(model, X_train_encoded, y_train_encoded)
+
+    eval_artist_in_train = model.evaluate(X_test_in_train, y_test_in_train)
+    eval_artist_not_in_train = model.evaluate(X_test_not_in_train, y_test_not_in_train)
+
+    return {
+        f"Eval {column_name} In Train": eval_artist_in_train,
+        f"Eval {column_name} In Train": eval_artist_not_in_train,
+    }
+
+
+def split_by_in_or_not(df_info, X_test_encoded, y_test_encoded, y_train, y_test):
+    """Identify artists which are in the train set"""
+
+    # Merge sur l'index deezer_id
     y_train_artists = y_train.merge(df_info, how="left", left_index=True, right_index=True)
     y_test_artists = y_test.merge(df_info, how="left", left_index=True, right_index=True)
 
@@ -56,24 +79,14 @@ def evaluate_leakage_artists(X: list, y: pd.DataFrame, column_name: str = "artis
     y_in_train = y_test_artists2[mask]
     y_not_in_train = y_test_artists2[~mask]
 
+    # recupération de l'idx chiffré
     indexes_in_train = y_in_train.index.values.tolist()
     indexes_not_in_train = y_not_in_train.index.values.tolist()
 
-    X_test_in_train = tf.gather(X_test, indexes_in_train)
-    X_test_not_in_train = tf.gather(X_test, indexes_not_in_train)
+    # Filtre sur les idx
+    X_test_in_train = tf.gather(X_test_encoded, indexes_in_train)
+    X_test_not_in_train = tf.gather(X_test_encoded, indexes_not_in_train)
+    y_test_in_train = tf.gather(y_test_encoded, indexes_in_train)
+    y_test_not_in_train = tf.gather(y_test_encoded, indexes_not_in_train)
 
-    y_test_in_train = tf.gather(y_test, indexes_in_train)
-    y_test_not_in_train = tf.gather(y_test, indexes_not_in_train)
-
-
-    # Evaluate for each sub set of test
-    model = initialize_first_model()
-    model_fit(model, X_train, y_train)
-
-    eval_artist_in_train = model.evaluate(X_test_in_train, y_test_in_train)
-    eval_artist_not_in_train = model.evaluate(X_test_not_in_train, y_test_not_in_train)
-
-    return {
-        "Eval Artists In Train": eval_artist_in_train,
-        "Eval Artists Not In Train": eval_artist_not_in_train,
-    }
+    return X_test_in_train, X_test_not_in_train, y_test_in_train, y_test_not_in_train
