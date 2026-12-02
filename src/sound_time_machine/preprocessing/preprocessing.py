@@ -39,7 +39,7 @@ def signal_to_spectrogram(data_signal: np.ndarray) -> np.ndarray:
 def signal_to_mel_spectrogram(data_signal: np.ndarray, sr: int) -> np.ndarray:
     mel_spect = librosa.feature.melspectrogram(
         y=data_signal,
-        sr=sr,
+        sr=DEFAULT_SAMPLING_RATE,
         n_fft=N_FFT,
         hop_length=HOP_LENGTH
     )
