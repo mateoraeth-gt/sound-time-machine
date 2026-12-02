@@ -129,13 +129,19 @@ def features_encoding(X=list):
     '''
     Allow to encode the samples numpy array into a normalized and ready-to-use numpy array
     '''
-    X_fourier = (np.array([signal_to_spectrogram(x) for x in X]))/255
-    X_scaled = expand_dims(X_fourier, 3)
-    return X_scaled
+    X_fourier = (np.array([signal_to_mel_spectrogram(x, sr=DEFAULT_SAMPLING_RATE) for x in X]))
+    X_fourier_scaled = X_fourier/X_fourier.min()
+    return X_fourier_scaled
 
 def target_encoding(y=pd.DataFrame):
     '''
     Categorical encoding for targets
     '''
     encoder = LabelEncoder()
-    return encoder.fit_transform(y)
+    return to_categorical(encoder.fit_transform(y))
+
+
+def expanding_dims_for_model(X_train, X_test):
+    X_train_scaled = expand_dims(X_train, 3)
+    X_test_scaled = expand_dims(X_test, 3)
+    return X_train_scaled, X_test_scaled
