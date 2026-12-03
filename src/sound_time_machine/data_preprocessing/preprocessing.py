@@ -34,17 +34,25 @@ def signal_to_spectrogram(data_signal: np.ndarray) -> np.ndarray:
     Returns:
         A spectogram
     """
+    # 1. Spectrogramme d'amplitude
     spec = signal_to_fft(data_signal)
+    # 2. Conversion en décibels (0 dB = le son le plus fort du fichier)
     spec = np.array(librosa.amplitude_to_db(spec, ref=np.max))
     return spec
 
 
-def signal_to_mel_spectrogram(data_signal: np.ndarray, sr: int) -> np.ndarray:
+def signal_to_mel_spectrogram(
+    data_signal: np.ndarray,
+    sampling_rate: int = DEFAULT_SAMPLING_RATE,
+    n_fft: int = N_FFT,
+    hop_lenght: int = HOP_LENGTH
+) -> np.ndarray:
+    """Transform a mp3 signal into a MEL spectrogram"""
     mel_spect = librosa.feature.melspectrogram(
         y=data_signal,
-        sr=DEFAULT_SAMPLING_RATE,
-        n_fft=N_FFT,
-        hop_length=HOP_LENGTH
+        sr=sampling_rate,
+        n_fft=n_fft,
+        hop_length=hop_lenght,
     )
     mel_spect = librosa.power_to_db(mel_spect, ref=np.max)
     return mel_spect
