@@ -15,12 +15,17 @@ from sound_time_machine.preprocessing.preprocessing import (
 )
 
 
-def evaluate_leakage_artists(X: list= None, y: pd.DataFrame = None, column_name: str = "artist"):
+def evaluate_leakage_artists(
+    *,
+    X: list= None, y: pd.DataFrame = None,
+    column_name: str = "artist",
+    epochs=1, batch_size=32, size=50
+    ):
     """Function to evaluate data leakage on a specific colum_name"""
 
     # Data load
     if X is None:
-        X, y = load_data(size=50, start=0)
+        X, y = load_data(size=size, start=0)
 
     # Get infromation which we suppose to create data leakage
     deezer_ids = y.index.unique().tolist()
@@ -52,7 +57,10 @@ def evaluate_leakage_artists(X: list= None, y: pd.DataFrame = None, column_name:
 
     # Evaluate for each sub set of test
     model = initialize_first_model()
-    model_fit(model, X_train_encoded, y_train_encoded)
+    model_fit(
+        model, X_train_encoded, y_train_encoded,
+        epochs=epochs, batch_size=batch_size
+    )
 
     eval_artist_in_train = model.evaluate(X_test_in_train, y_test_in_train)
     eval_artist_not_in_train = model.evaluate(X_test_not_in_train, y_test_not_in_train)
