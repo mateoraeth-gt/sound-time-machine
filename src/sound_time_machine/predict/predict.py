@@ -2,7 +2,7 @@
 import os
 import joblib
 import pandas as pd
-from data_load.cloud import download_blob
+from sound_time_machine.data_load.cloud import download_blob
 
 
 def load_model():
@@ -18,3 +18,20 @@ def load_model():
 
     model = joblib.load(model_path)
     return model
+
+def predict(model, data):
+    """Make predictions using the loaded model and input data."""
+    predictions = model.predict(data)
+    return predictions
+
+
+if __name__ == "__main__":
+    # Example usage
+    model = load_model()
+
+    # Sample input data
+    sample_data = pd.read_csv("data/sample_input.csv")
+
+    # Run predictions
+    predictions, probabilities = predict(model, sample_data)
+    print("Predictions:", predictions)
