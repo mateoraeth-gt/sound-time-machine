@@ -89,6 +89,28 @@ def load_mp3s_from_bucket(size: int = DEFAULT_SIZE,
     return ids, signals
 
 
+def list_blobs(bucket_name: str = None, prefix: str = "mp3/") -> list:
+    """Lists all the blobs in the bucket.
+    Args:
+        bucket_name: "your-bucket-name"
+        prefix: select only blob prefixed by prefix.
+        This is the way we simulate a subfolder in you bucket
+    """
+    if not bucket_name:
+        bucket_name = os.environ.get("BUCKET")
+
+    storage_client = storage.Client()
+    blobs = storage_client.list_blobs(bucket_name, prefix=prefix)
+
+    # Note: The call returns a response only when the iterator is consumed.
+    all_paths = []
+
+    for blob in blobs:
+        all_paths += [blob.name]
+
+    return all_paths
+
+
 # Test (si on exécute ce fichier, sinon import)
 if __name__ == "__main__":
     ids, signals = load_mp3s_from_bucket(size=3)
