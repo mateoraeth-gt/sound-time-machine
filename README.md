@@ -25,3 +25,14 @@
 ## Data Analysis
 - sur [genre](doc/genre.md)
 - sur [décennie](doc/decade.md)
+- sur [sampling rate](doc/sampling_rate.md)
+
+
+## Thoughts and Key Decisions
+
+### RAM choices
+Constat: on our subset of 603 mp3 files loaded with a sampling rate of 44100 we saw they have maximum frequence of ... . For RAM/CPU usage saving we could fix the sampling rate to 2x this max frequence. because of the Niquist Theorem this will ensure to get all the sound information.
+In order to decrease images size and so model training time RAM/CPU usage, for now, we decide to fix the sampling rate to 22050.
+
+### Data augmentation
+If we spllit each 5 seconds of a mp3 file. we consider to not take th 5 fist seconds which can be a intro of a music no representative of the global sound (we thought of RAP music for example which often start with classical instrumental)
