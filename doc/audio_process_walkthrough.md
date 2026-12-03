@@ -1,6 +1,6 @@
 # Audio Processing Walkthrough
 
-Note d'intention : ce document a pour objectif d'expliquer, étape par étape, les principes fondamentaux et les connaissances de base en matière d'audio processing. Nous avons utilisé la bibliothèque Python « librosia » et nous nous sommes basés sur ses fonctions intégrées pour "process" nos fichiers mp3.
+Note d'intention : ce document a pour objectif d'expliquer, étape par étape, les principes fondamentaux et les connaissances de base en matière d'audio processing. Nous avons utilisé la bibliothèque Python « librosa » et nous nous sommes basés sur ses fonctions intégrées pour "process" nos fichiers mp3.
 
 ### Intro
 
@@ -32,7 +32,7 @@ Un signal audio numérique permet la lecture du son sur toute sorte d'appareils 
 - Le <b>format mp3</b> est un format de fichier audio numérique compréssé avec perte: il transforme un signal numérique brut (suite de nombres binaires issue d'un son numérisé) en un fichier beaucoup plus léger, tout en retirant des fréquences peu audibles pour l'oreille humaine. (+20kHz).
 
 
-### Du format mp3 au spectrogramme - Fonctions Librosia
+### Du format mp3 au spectrogramme - Fonctions Librosa
 
 #### 1/ Du mp3 au signal
 
@@ -69,7 +69,7 @@ L'echelle est en décibels négatifs car corresponde au dBFS (deciBel Full_Scale
 
 - <b>Un spectrogramme Mel</b> est un spectrogramme dans lequel les fréquences sont converties selon l'échelle Mel, ce qui les rend plus optimisé pour la machine.
 
-- Librosia permet directement de passer d'un signal audio mp3 à un spectrogramme de Mel grâce aux fonction:
+- Librosa permet directement de passer d'un signal audio mp3 à un spectrogramme de Mel grâce aux fonction:
 
 ```python
 mel_spect = librosa.feature.melspectrogram(y=data_test, sr=sr, n_fft=2048, hop_length=512)
