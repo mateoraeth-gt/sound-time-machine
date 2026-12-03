@@ -3,7 +3,7 @@ import numpy as np
 import librosa
 from typing import Tuple
 
-DATA_PREFIX = "./data"
+DATA_PREFIX = "../data"
 
 GENRE = 'genre_deezer'
 
@@ -81,5 +81,19 @@ def load_mp3s(
                 duration=max_duration if duration > max_duration else None
                 )[0]
             ]
+
+    return res
+
+
+def get_mp3s_file_path(
+    size=DEFAULT_SIZE,
+    start=DEFAULT_START,
+) -> np.ndarray:
+
+    res = []
+
+    for id in LOCAL_IDS[start:start+size]:
+        input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
+        res += [input_path]
 
     return res

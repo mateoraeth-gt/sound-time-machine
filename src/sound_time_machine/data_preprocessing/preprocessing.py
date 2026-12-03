@@ -7,9 +7,10 @@ from keras.ops import expand_dims
 from keras.utils import to_categorical
 from typing import Tuple
 
-from sound_time_machine.params import TARGET_GENRES
+import sound_time_machine.data_load.cloud as lb
+from sound_time_machine.params import *
 
-from sound_time_machine.load import DEFAULT_SAMPLING_RATE
+from sound_time_machine.data_load.local import DEFAULT_SAMPLING_RATE
 
 HOP_LENGTH = 512
 N_FFT = 2048
@@ -17,7 +18,6 @@ N_FFT = 2048
 MAX_SECONDS = 30
 MIN_SECONDS = 25
 FILL_SIGNAL_VALUE = -1.0
-DEEZER_ID = 'deezer_id'
 
 
 def signal_to_fft(data_signal: np.ndarray) -> np.ndarray:
@@ -154,11 +154,7 @@ def target_encoding(y=pd.DataFrame, target_column='genre_deezer'):
     '''
     encoder = LabelEncoder()
     encoder.fit(TARGET_GENRES)
-<<<<<<< HEAD
-    y_encoded = to_categorical(encoder.transform(y[target_column]))
-=======
     y_encoded = to_categorical(encoder.transform(y[target_column]), num_classes=len(TARGET_GENRES))
->>>>>>> e86a25de93608f6b7615ef836bf2d30fdd697aa2
 
     return y_encoded
 
@@ -167,3 +163,16 @@ def expanding_dims_for_model(X_train, X_test):
     X_train_scaled = expand_dims(X_train, 3)
     X_test_scaled = expand_dims(X_test, 3)
     return X_train_scaled, X_test_scaled
+
+def sample_target(ids, target=TARGET):
+    metadata_df = pd.read_csv(METADATA)
+    mask = metadata_df[DEEZER_ID].isin(ids)
+    return metadata_df[mask][[DEEZER_ID, target]]
+
+def feature_target_from(ids):
+    ids, X = lb.load_mp3s_from_bucket(ids=ids)
+    y = sample_target(ids=ids)
+    X, y = manage_signals_file_sizes(X, y=y)
+    X = expand_dims(features_encoding(X),3)
+    y = target_encoding(y)
+    return X, y

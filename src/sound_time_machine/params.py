@@ -1,5 +1,7 @@
 import os
 
+DEEZER_ID = 'deezer_id'
+
 TARGET_GENRES = [
     'Jazz/Blues',
     'Rap',
@@ -15,5 +17,9 @@ TARGET_GENRES = [
     'Autre',
 ]
 
+TARGET = "genre_deezer"
+
 
 BUCKET = os.environ.get("BUCKET")
+
+METADATA = "../data/metadata.csv"
