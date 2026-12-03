@@ -55,9 +55,3 @@ def model_fit(model, X, y, *, epochs: int = 1, batch_size: int = 1):
 
 def model_accuracy(model, X, y):
     return f'Accuracy: {model.evaluate(X, y)[1]}'
-
-
-def load_model(model_path):
-    """Load a model from a given path."""
-
-    return joblib.load(model_path)
