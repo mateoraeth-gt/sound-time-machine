@@ -154,11 +154,7 @@ def target_encoding(y=pd.DataFrame, target_column='genre_deezer'):
     '''
     encoder = LabelEncoder()
     encoder.fit(TARGET_GENRES)
-<<<<<<< HEAD
-    y_encoded = to_categorical(encoder.transform(y[target_column]))
-=======
     y_encoded = to_categorical(encoder.transform(y[target_column]), num_classes=len(TARGET_GENRES))
->>>>>>> e86a25de93608f6b7615ef836bf2d30fdd697aa2
 
     return y_encoded
 
