@@ -21,3 +21,5 @@ TARGET = "genre_deezer"
 
 
 BUCKET = os.environ.get("BUCKET")
+
+METADATA = "../data/metadata.csv"

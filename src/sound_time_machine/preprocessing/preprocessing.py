@@ -10,8 +10,6 @@ from typing import Tuple
 import sound_time_machine.load_bucket as lb
 from sound_time_machine.params import *
 
-from sound_time_machine.params import TARGET_GENRES
-
 from sound_time_machine.load import DEFAULT_SAMPLING_RATE
 
 HOP_LENGTH = 512
@@ -167,7 +165,7 @@ def expanding_dims_for_model(X_train, X_test):
     return X_train_scaled, X_test_scaled
 
 def sample_target(ids, target=TARGET):
-    metadata_df = pd.read_csv("../data/metadata.csv")
+    metadata_df = pd.read_csv(METADATA)
     mask = metadata_df[DEEZER_ID].isin(ids)
     return metadata_df[mask][[DEEZER_ID, target]]
 
