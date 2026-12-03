@@ -28,7 +28,8 @@ def load_data(*,
               input=MP3,
               target =GENRE,
               from_local=True,
-              max_seconds: int = MAX_DURATION
+              max_seconds: int = MAX_DURATION,
+              sampling_rate: int = DEFAULT_SAMPLING_RATE
     ) -> Tuple[list[np.array], pd.DataFrame]:
     f'''load {size} X, y elements from the data, with y the specified {target}
     {input} : either 'mp3' or 'spectogram'
@@ -36,7 +37,7 @@ def load_data(*,
     if from_local:
         X = None
         if input == MP3:
-            X = load_mp3s(size, start, DEFAULT_SAMPLING_RATE, max_seconds)
+            X = load_mp3s(size, start, sampling_rate, max_seconds)
         if input == SPECTOGRAM:
             X = load_spectrograms(size, start)
         y = load_target(LOCAL_IDS[start:start+size], target)
@@ -58,10 +59,11 @@ def load_spectrograms(size=DEFAULT_SIZE, start=DEFAULT_START) -> np.ndarray:
         for id in LOCAL_IDS[start:start+size]
     ])
 
+
 def load_mp3s(
-    size=DEFAULT_SIZE,
-    start=DEFAULT_START,
-    sampling_rate= DEFAULT_SAMPLING_RATE,
+    size: int = DEFAULT_SIZE,
+    start: int = DEFAULT_START,
+    sampling_rate: int = DEFAULT_SAMPLING_RATE,
     max_seconds: int = MAX_DURATION
 ) -> np.ndarray:
 
