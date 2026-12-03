@@ -70,7 +70,8 @@ def load_mp3(bucket: storage.Bucket,
 
 
 # Fonction principale : charger plusieurs morceaux
-def load_mp3s_from_bucket(size: int = DEFAULT_SIZE,
+def load_mp3s_from_bucket(*,
+                          size: int = DEFAULT_SIZE,
                           start: int = DEFAULT_START,
                           ids: list[str] | None = None,
                           sampling_rate: int = DEFAULT_SAMPLING_RATE
