@@ -56,7 +56,26 @@ spec = np.abs(librosa.stft(y, hop_length=512))
 
 ![Transformation de Fourier rapide](img/FFT.png)
 
+Plus le paramètre 'hop_length' est élevé plus le nombre de transformations de Fourier est faible et donc le nombre de données dans le numpy.array d'outpout
+
+- La fonction <b>librosa.amplitude_to_db</b> permet de passer d'un spectrogramme d'amplitude à un spectrogramme en dB (où le deciBel est exprimé en logarithme de l'amplitude)
+L'echelle est en décibels négatifs car corresponde au dBFS (deciBel Full_Scale) ou la référence est de 0 DeciBels qui correspond à la puissance max que le système peut encoder.
+
+![Spectrgramme](img/spec.png)
+
+#### 2/ Du signal au Mel-Spectogramme
+
+- Definition: <b>L'échelle Mel</b> est une échelle non linéaire qui mesure la hauteur d'un son telle qu'elle est perçue par l'oreille humaine, plutôt que sa fréquence physique en hertz. (L'oreille humain perçoit mieux les variations de pression dans les fréquences basses que dans les fréquences hautes.)
+
+- <b>Un spectrogramme Mel</b> est un spectrogramme dans lequel les fréquences sont converties selon l'échelle Mel, ce qui les rend plus optimisé pour la machine.
+
+- Librosia permet directement de passer d'un signal audio mp3 à un spectrogramme de Mel grâce aux fonction:
+
+```python
+mel_spect = librosa.feature.melspectrogram(y=data_test, sr=sr, n_fft=2048, hop_length=512)
+mel_spect = librosa.power_to_db(mel_spect, ref=np.max)
+```
+![Spectrgramme](img/mel_spec.png)
 
 
-
-- La fonction <b>librosa.stft</b>
+On voit bien que l'échelle en Hz n'est pas la même que sur un spectrogramme classique
