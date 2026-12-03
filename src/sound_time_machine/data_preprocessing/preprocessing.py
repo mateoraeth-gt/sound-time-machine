@@ -7,10 +7,10 @@ from keras.ops import expand_dims
 from keras.utils import to_categorical
 from typing import Tuple
 
-import sound_time_machine.load_bucket as lb
+import sound_time_machine.data_load.cloud as lb
 from sound_time_machine.params import *
 
-from sound_time_machine.load import DEFAULT_SAMPLING_RATE
+from sound_time_machine.data_load.local import DEFAULT_SAMPLING_RATE
 
 HOP_LENGTH = 512
 N_FFT = 2048
