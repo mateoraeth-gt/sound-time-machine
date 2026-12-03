@@ -103,12 +103,7 @@ def list_blobs(bucket_name: str = None, prefix: str = "mp3/") -> list:
     blobs = storage_client.list_blobs(bucket_name, prefix=prefix)
 
     # Note: The call returns a response only when the iterator is consumed.
-    all_paths = []
-
-    for blob in blobs:
-        all_paths += [blob.name]
-
-    return all_paths
+    return [blob.name for blob in blobs]
 
 
 # Test (si on exécute ce fichier, sinon import)
