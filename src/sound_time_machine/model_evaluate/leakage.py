@@ -3,11 +3,11 @@ import pandas as pd
 import tensorflow as tf
 from sklearn.model_selection import train_test_split
 
-from sound_time_machine.load import load_target
-from sound_time_machine.training.model import initialize_first_model, model_fit
+from sound_time_machine.data_load.local import load_target
+from sound_time_machine.model_training.model import initialize_first_model, model_fit
 
-from sound_time_machine.load import load_data, load_target
-from sound_time_machine.preprocessing.preprocessing import (
+from sound_time_machine.data_load.local import load_data, load_target
+from sound_time_machine.data_preprocessing.preprocessing import (
     manage_signals_file_sizes,
     features_encoding,
     target_encoding,
