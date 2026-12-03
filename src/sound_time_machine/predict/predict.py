@@ -4,6 +4,8 @@ import joblib
 import pandas as pd
 from sound_time_machine.data_load.cloud import download_blob
 
+TARGET_GENRES = os.environ.get("TARGET_GENRES")
+
 
 def load_model():
     """Load a trained model, either from the local drive or from Cloud Storage."""
@@ -20,9 +22,16 @@ def load_model():
     return model
 
 def predict(model, data):
-    """Make predictions using the loaded model and input data."""
+    """Make predictions using the loaded model and input scaled data."""
     predictions = model.predict(data)
     return predictions
+
+def predict_dataFrame(model, data):
+    """Make clean DataFrame with probabilities per classes using the loaded model and input scaled data."""
+    predictions = predict(model, data)
+    res = pd.DataFrame(predictions, columns=TARGET_GENRES)
+    res = res.sort_values(by= 0,axis=1, ascending=False)
+    return res
 
 
 if __name__ == "__main__":
@@ -33,5 +42,5 @@ if __name__ == "__main__":
     sample_data = pd.read_csv("data/sample_input.csv")
 
     # Run predictions
-    predictions, probabilities = predict(model, sample_data)
+    predictions = predict(model, sample_data)
     print("Predictions:", predictions)
