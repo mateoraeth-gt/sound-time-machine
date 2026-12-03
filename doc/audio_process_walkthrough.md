@@ -45,6 +45,18 @@ data, sr = librosa.load('/Users/nicolaspaulin/code/mateoraeth-gt/sound-time-mach
 
 #### 2/ Du signal au spectogramme
 
-- <b>La transformation de Fourier</b> est une formule mathématique qui permet de décomposer un signal en ses différentes fréquences et en l'amplitude de chacune d'entre elles.
+Note: <b>La transformation de Fourier</b> est une formule mathématique qui permet de décomposer un signal en ses différentes fréquences et en l'amplitude de chacune d'entre elles.
+
+- La fonction <b>librosa.stft</b> permet d'utiliser 'la transformation de Fourier rapide', un algorithme qui calcule efficacement la transformation de Fourier.
+Le paramètre 'hop_length' correspond au nombre d'échantillons entre deux fenêtre consécutive (win_lenght).
+
+```python
+spec = np.abs(librosa.stft(y, hop_length=512))
+```
+
+![Transformation de Fourier rapide](img/FFT.png)
+
+
+
 
 - La fonction <b>librosa.stft</b>
