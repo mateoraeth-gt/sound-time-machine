@@ -2,7 +2,7 @@
 
 Note d'intention : ce document a pour objectif d'expliquer, étape par étape, les principes fondamentaux et les connaissances de base en matière d'audio processing. Nous avons utilisé la bibliothèque Python « librosia » et nous nous sommes basés sur ses fonctions intégrées pour "process" nos fichiers mp3.
 
-### Du format MP3 aux signaux sous forme d'ondes
+### Intro
 
 #### 1/ Definitions
 
@@ -19,4 +19,32 @@ Note d'intention : ce document a pour objectif d'expliquer, étape par étape, l
 
 #### 2/ Comment convertir des signaux analogiques en signaux numériques ?
 
-- Grâce à un <b>CAN, un Convertisseur Analogique Numerique</span></b>. Il procède en trois
+Grâce à un <b>CAN, un Convertisseur Analogique Numerique</span></b>. Il procède en trois étapes:
+
+- <b>L'échantillonage</b> (sampling), le signal analogique est prélevé à intervalles régulier définis par la fréquence d'échantillonage (ex: 44,1kHz pour un CD Audio). La fréquen ce d'échantillonage correspond au nombre de mesures prises par seconde.
+- <b>La quantification</b>, on associe chaque mesure à une valeur approchée sur une échelle finie (résolution en bits)
+- <b>Le codage</b>, les valeurs quantifiées sont converties en code binaire utilisable par un système numérique.
+
+Un signal audio numérique permet la lecture du son sur toute sorte d'appareils (casques, enceinte, plateformes, etc...)
+
+#### 3/ Le format mp3
+
+- Le <b>format mp3</b> est un format de fichier audio numérique compréssé avec perte: il transforme un signal numérique brut (suite de nombres binaires issue d'un son numérisé) en un fichier beaucoup plus léger, tout en retirant des fréquences peu audibles pour l'oreille humaine. (+20kHz).
+
+
+### Du format mp3 au spectrogramme - Fonctions Librosia
+
+#### 1/ Du mp3 au signal
+
+- La fonction <b>librosa.load</b> permet de retranscire un fichier audio en un numpy array représentant forme de série de points (floats) de mesure d'amplitude selon un sampling rate donné. Plus le sampling rate est élevé plus le nombre de points (samples) sera important.
+
+
+```python
+data, sr = librosa.load('/Users/nicolaspaulin/code/mateoraeth-gt/sound-time-machine/data/mp3/599530.mp3', sr=44100)
+```
+
+#### 2/ Du signal au spectogramme
+
+- <b>La transformation de Fourier</b> est une formule mathématique qui permet de décomposer un signal en ses différentes fréquences et en l'amplitude de chacune d'entre elles.
+
+- La fonction <b>librosa.stft</b>
