@@ -3,5 +3,5 @@
 activate:
 	source .venv/bin/activate
 
-run-eval-artist-leakage:
+eval-artist-leakage:
 	cd src && uv run python sound_time_machine/model_evaluate/leakage.py
