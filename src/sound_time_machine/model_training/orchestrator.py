@@ -31,7 +31,7 @@ def train_and_save_model(*,
     model_name: str = None,
     target: str = TARGET,
 ):
-    """Function to train the model on full data.
+    """Function to train the model on train data.
     As for now we haven't tf.dataset working
     we make an hand-made saving by batch
 
