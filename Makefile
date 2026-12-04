@@ -5,3 +5,10 @@ activate:
 
 eval-artist-leakage:
 	cd src && uv run python sound_time_machine/model_evaluate/leakage.py
+
+train-genre:
+	cd src && uv run python sound_time_machine/model_training/orchestrator.py \
+		--batch_size 64 \
+		--save \
+		--epochs 1 \
+		--model_path ../models/genre/CNN-model.joblib
