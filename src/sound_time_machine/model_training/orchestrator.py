@@ -7,8 +7,10 @@ from sound_time_machine.data_preprocessing.preprocessing import (
 )
 from sound_time_machine.model_training.model import (
     model_fit,
-    initialize_first_model,
 )
+
+from sound_time_machine.model_creation import initialize_first_model
+
 from sound_time_machine.model_training.registery import(
     load_model,
     save_model,
@@ -23,7 +25,7 @@ def get_metadata():
     return pd.read_csv('../data/metadata.csv')
 
 
-def train_and_save_model(
+def train_and_save_model(*,
     batch_size: int = 4,
     epochs:  int = 1,
     size: int = None,
@@ -31,6 +33,7 @@ def train_and_save_model(
     use_existing: bool = False,
     save: bool = True,
     model_path: str = None,
+    target: str = TARGET
 ):
     """Function to train the model on test data.
     As for now we haven't tf.dataset working
@@ -71,7 +74,7 @@ def train_and_save_model(
                 "If you really want to overwrite it, please use force option -f, --force."
             )
 
-        model = initialize_first_model()
+        model = initialize_first_model(target)
 
     # Train Test Split
     split = TrainTestSplit(strategy="basic", ids=valid_ids)
