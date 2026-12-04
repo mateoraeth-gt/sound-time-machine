@@ -18,7 +18,12 @@ TARGET_GENRES = [
     'Électro/Dance'
     ]
 
-TARGET = "genre_deezer"
+TARGET_GENRE = "genre_deezer"
+TARGET_DECADE = "decade"
+TARGET_YEAR =
+
+TARGET = TARGET_GENRE
+
 
 
 BUCKET = os.environ.get("BUCKET")
