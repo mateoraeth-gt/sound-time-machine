@@ -1,17 +1,20 @@
 import pandas as pd
 import sys
 import argparse
+import argparse
 import joblib
 
 from sound_time_machine.data_preprocessing.preprocessing import (
     feature_target_from,
 )
 from sound_time_machine.model_training.model import model_fit
+from sound_time_machine.model_training.model import model_fit
 from sound_time_machine.model_training.registery import(
     load_model,
     save_model,
     model_exists,
 )
+from sound_time_machine.model_creation.creation import initialize_first_model
 from sound_time_machine.model_creation.creation import initialize_first_model
 from sound_time_machine.model_training.train_test_split import TrainTestSplit
 from sound_time_machine.params import *
@@ -31,10 +34,9 @@ def train_and_save_model(*,
     model_name: str = None,
     target: str = TARGET,
 ):
-    """Function to train the model on full data.
+    """Function to train the model on train data.
     As for now we haven't tf.dataset working
     we make an hand-made saving by batch
-
     target can be genre of decade
     """
 
@@ -52,7 +54,7 @@ def train_and_save_model(*,
     print(f"use_existing    : {use_existing}")
     print(f"save            : {save}")
     print(f"model_name      : {model_name}")
-    print(f"target    : {target}")
+    print(f"target          : {target}")
 
     dump_frequency = 50
 
@@ -77,8 +79,8 @@ def train_and_save_model(*,
 
     # Train Test Split
     split = TrainTestSplit(strategy="basic", ids=valid_ids)
-    train_ids, test_ids = split.split_ids()
-    
+    train_ids, test_ids = split.split_ids(ids=valid_ids)
+
     # Train Model
     for i in range(int(len(train_ids)/batch_size)):
         # Save model at each batch in case it crash,
