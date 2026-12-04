@@ -11,6 +11,7 @@ Utilisation :
 """
 
 import os
+import io
 import tempfile
 import librosa
 import numpy as np
@@ -108,6 +109,46 @@ def download_blob(
 
     blob = bucket.blob(source_blob_name)
     blob.download_to_filename(destination_file_name)
+
+
+def upload_blob_from_memory(
+    bucket_name: str,
+    file_obj: io.BytesIO,
+    destination_blob_name: str
+):
+    """Uploads a file-like object from memory to the bucket.
+
+    Params:
+    - bucket_name: str, name of the GCS bucket
+    - file_obj: io.BytesIO, in-memory binary stream to upload
+    - destination_blob_name: str, name of the blob in the bucket
+    """
+    storage_client = storage.Client()
+    bucket = storage_client.bucket(bucket_name)
+    blob = bucket.blob(destination_blob_name)
+
+    # Remet le curseur au début du flux mémoire avant l'envoi
+    file_obj.seek(0)
+    blob.upload_from_file(file_obj)
+
+
+def upload_blob(
+    bucket_name: str,
+    source_file_name: str,
+    destination_blob_name: str
+):
+    """Uploads a file to the bucket.
+
+    Params:
+    - bucket_name: str, name of the GCS bucket
+    - source_file_name: str, local path of the file to upload
+    - destination_blob_name: str, name of the blob in the bucket
+    """
+    storage_client = storage.Client()
+    bucket = storage_client.bucket(bucket_name)
+
+    blob = bucket.blob(destination_blob_name)
+    blob.upload_from_filename(source_file_name)
 
 
 def list_blobs(bucket_name: str = None, prefix: str = "mp3/") -> list:
