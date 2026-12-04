@@ -9,6 +9,7 @@ COPY model model
 COPY pyproject.toml pyproject.toml
 COPY uv.lock uv.lock
 COPY README.md README.md
+COPY data/mini_ids.csv data/mini_ids.csv
 
 ENV UV_NO_DEV=1 \
     UV_FROZEN=1
