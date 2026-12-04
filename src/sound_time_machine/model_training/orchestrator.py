@@ -77,7 +77,7 @@ def train_and_save_model(*,
 
     # Train Test Split
     split = TrainTestSplit(strategy="basic", ids=valid_ids)
-    train_ids, test_ids = split.split_ids()
+    train_ids, test_ids = split.split_ids(ids=valid_ids)
 
     # Train Model
     for i in range(int(len(train_ids)/batch_size)):
