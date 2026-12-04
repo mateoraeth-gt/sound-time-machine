@@ -12,7 +12,7 @@ train-genre:
 		--save \
 		--epochs 1 \
 		--size 20 \
-		--model_folder genre \
+		--target genre \
 		--model_name CNN-model.joblib
 
 train-decade:
@@ -21,5 +21,5 @@ train-decade:
 		--save \
 		--epochs 1 \
 		--size 20 \
-		--model_folder genre \
+		--target decade \
 		--model_name CNN-model.joblib

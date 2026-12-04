@@ -78,7 +78,7 @@ def train_and_save_model(*,
     # Train Test Split
     split = TrainTestSplit(strategy="basic", ids=valid_ids)
     train_ids, test_ids = split.split_ids()
-
+    
     # Train Model
     for i in range(int(len(train_ids)/batch_size)):
         # Save model at each batch in case it crash,
@@ -112,7 +112,7 @@ if __name__ == "__main__":
     parser.add_argument("-s", "--size", help="Nb of mp3 for evaluation", type=int)
 
     parser.add_argument("-mn", "--model_name", help="Name of the model", type=str)
-    parser.add_argument("-mf", "--model_folder", help="Folder of the model", type=str)
+    parser.add_argument("-mt", "--target", help="Target type [genre/decade] also used as folder of the model", type=str)
 
     parser.add_argument(
         "-ue", "--use_existing",
