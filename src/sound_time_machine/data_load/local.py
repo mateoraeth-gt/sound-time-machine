@@ -3,7 +3,7 @@ import numpy as np
 import librosa
 from typing import Tuple
 
-DATA_PREFIX = "data"
+DATA_PREFIX = "../data"
 
 GENRE = 'genre_deezer'
 
