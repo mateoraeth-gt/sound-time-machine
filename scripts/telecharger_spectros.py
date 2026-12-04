@@ -1,10 +1,12 @@
 import pandas as pd
+import joblib
 
 from sound_time_machine.data_load.cloud import download_blob, list_blobs
 from sound_time_machine.params import *
 
 metadata_df = pd.read_csv('../data/metadata.csv')
 valid_ids = [id for id in metadata_df[DEEZER_ID] if id not in MISSING_IDS]
+# joblib.dump(valid_ids, f'../model/genre/model_baseline_model_test_ids.joblib')
 
 for id in valid_ids:
     download_blob(
