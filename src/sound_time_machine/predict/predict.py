@@ -2,25 +2,16 @@
 import os
 import joblib
 import pandas as pd
-from sound_time_machine.data_load.cloud import download_blob
+import argparse
+
 from sound_time_machine.params import TARGET_GENRES
 from sound_time_machine.data_load.local import load_data
-from sound_time_machine.data_preprocessing.preprocessing import features_encoding, expand_dims
+from sound_time_machine.data_preprocessing.preprocessing import (
+    features_encoding,
+    expand_dims,
+)
+from sound_time_machine.model_training.registery import load_model
 
-
-def load_model():
-    """Load a trained model, either from the local drive or from Cloud Storage."""
-    model_path = os.environ.get("MODEL_PATH")
-    model_source = os.environ.get("MODEL_LOCATION")
-    bucket_name = os.environ.get("BUCKET")
-
-    if model_source == "gcs":
-        local_model_path = "model/model_from_gcs.joblib"
-        download_blob(bucket_name, model_path, local_model_path)
-        model_path = local_model_path
-
-    model = joblib.load(model_path)
-    return model
 
 def predict(model, data):
     """Make predictions using the loaded model and input scaled data."""
@@ -37,7 +28,20 @@ def predict_dataFrame(model, data):
 
 if __name__ == "__main__":
     # Example usage
-    model = load_model()
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("-mn", "--model_name", help="Name of the model", type=str)
+    parser.add_argument("-mf", "--model_folder", help="Folder of the model", type=str)
+
+    # Parse arguments received
+    args = parser.parse_args()
+
+    # Delete None args received
+    args_dict = {k: v for k, v in vars(args).items() if v is not None}
+
+    # Launch execution
+    print(args_dict)
+    model = load_model(args_dict["model_name"], args_dict["model_folder"])
 
     # Sample input data
     sample_data = load_data(size=1, start=0)[0]

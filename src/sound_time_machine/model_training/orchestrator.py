@@ -1,25 +1,143 @@
-from sound_time_machine.data_preprocessing.preprocessing import feature_target_from
-from sound_time_machine.model_training.model import model_fit, initialize_first_model
+import pandas as pd
+import sys
+import argparse
+import argparse
+import joblib
+
+from sound_time_machine.data_preprocessing.preprocessing import (
+    feature_target_from,
+)
+from sound_time_machine.model_training.model import model_fit
+from sound_time_machine.model_training.model import model_fit
+from sound_time_machine.model_training.registery import(
+    load_model,
+    save_model,
+    model_exists,
+)
+from sound_time_machine.model_creation.creation import initialize_first_model
+from sound_time_machine.model_creation.creation import initialize_first_model
+from sound_time_machine.model_training.train_test_split import TrainTestSplit
 from sound_time_machine.params import *
 
-import joblib
-import pandas as pd
 
-metadata_df = pd.read_csv('../data/metadata.csv')
+def get_metadata():
+    return pd.read_csv('../data/metadata.csv')
 
-batch_size = 4
-length = len(metadata_df)
-max = int(length * 0.7)
-dump_frequency = 50
 
-model_path = '../model/baseline_1_full_epoch.joblib'
+def train_and_save_model(*,
+    batch_size: int = 4,
+    epochs:  int = 1,
+    size: int = None,
+    force: bool = False,
+    use_existing: bool = False,
+    save: bool = True,
+    model_name: str = None,
+    target: str = TARGET,
+):
+    """Function to train the model on train data.
+    As for now we haven't tf.dataset working
+    we make an hand-made saving by batch
+    target can be genre of decade
+    """
 
-model = initialize_first_model()
-for i in range(int(max/batch_size)):
-    if i % dump_frequency == 0:
-        joblib.dump(model, model_path)
-    ids = metadata_df[DEEZER_ID][i*8:(i+1)*8]
-    X, y = feature_target_from(ids)
-    model_fit(model, X, y)
+    dtf_metadata = get_metadata()
+    valid_ids = [id for id in dtf_metadata[DEEZER_ID] if id not in MISSING_IDS]
 
-joblib.dump(model, model_path)
+
+    if not size:
+        size = len(valid_ids)
+
+    print(f"batch_size      : {batch_size}")
+    print(f"epochs          : {epochs}")
+    print(f"size            : {size}")
+    print(f"force           : {force}")
+    print(f"use_existing    : {use_existing}")
+    print(f"save            : {save}")
+    print(f"model_name      : {model_name}")
+    print(f"target          : {target}")
+
+    dump_frequency = 50
+
+
+    # Get or initialize model
+    if use_existing:
+        if not model_name:
+            sys.exit(f"A model name must be specified.")
+        model = load_model(model_name, target)
+    else:
+        # check if a model already exist for this path
+        existency = model_exists(model_name, target)
+
+        # if yes, block and plot a message to tell force to overwrite
+        if existency and not force:
+            sys.exit(
+                f"A model already exists at this path: {target}/{model_name}. \n" +
+                "If you really want to overwrite it, please use force option -f, --force."
+            )
+
+        model = initialize_first_model(target)
+
+    # Train Test Split
+    split = TrainTestSplit(strategy="basic", ids=valid_ids)
+    train_ids, test_ids = split.split_ids(ids=valid_ids)
+
+    # Train Model
+    for i in range(int(len(train_ids)/batch_size)):
+        # Save model at each batch in case it crash,
+        # we still have a partially train model
+        if i % dump_frequency == 0:
+            if save:
+                save_model(model, model_name, target)
+
+        # select the batch
+        ids = dtf_metadata[DEEZER_ID][i*8:(i+1)*8]
+
+        # pre-process data
+        X, y = feature_target_from(ids)
+
+        # train
+        model_fit(model, X, y)
+
+    # Save model
+    if save:
+        save_model(model, model_name, target)
+        joblib.dump(test_ids, f'{target}/{model_name}_test_ids.joblib')
+
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+
+    # Optional arguments:
+    parser.add_argument("-e", "--epochs", help="nb of epochs for evaluation", type=int)
+    parser.add_argument("-b", "--batch_size", help="batch_size for evaluation", type=int)
+    parser.add_argument("-s", "--size", help="Nb of mp3 for evaluation", type=int)
+
+    parser.add_argument("-mn", "--model_name", help="Name of the model", type=str)
+    parser.add_argument("-mt", "--target", help="Target type [genre/decade] also used as folder of the model", type=str)
+
+    parser.add_argument(
+        "-ue", "--use_existing",
+        help="Bool to use existing model, imply to havea model path given",
+        type=bool, action=argparse.BooleanOptionalAction, default=False
+    )
+    parser.add_argument(
+        "-sm", "--save",
+        help="Bool to save or not the model",
+        type=bool, action=argparse.BooleanOptionalAction, default=False
+    )
+    parser.add_argument(
+        "-f", "--force",
+        help="Force to overwrite the model when saving it.",
+        type=bool, action=argparse.BooleanOptionalAction, default=False
+    )
+
+    # Parse arguments received
+    args = parser.parse_args()
+
+    # Delete None args received
+    args_dict = {k: v for k, v in vars(args).items() if v is not None}
+
+    # Launch execution
+    print(args_dict)
+    print(train_and_save_model(**args_dict))
