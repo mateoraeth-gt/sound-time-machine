@@ -14,6 +14,7 @@ from sound_time_machine.model_training.registery import(
     save_model,
     model_exists,
 )
+from sound_time_machine.model_training.train_test_split import TrainTestSplit
 from sound_time_machine.params import *
 
 
@@ -21,7 +22,7 @@ def get_metadata():
     return pd.read_csv('../data/metadata.csv')
 
 
-def train_and_save_model(
+def train_and_save_model(*,
     batch_size: int = 4,
     epochs:  int = 1,
     size: int = None,
@@ -30,15 +31,18 @@ def train_and_save_model(
     save: bool = True,
     model_name: str = None,
     model_folder: str = None,
+    target: str = TARGET,
 ):
     """Function to train the model on full data.
     As for now we haven't tf.dataset working
     we make an hand-made saving by batch"""
 
     dtf_metadata = get_metadata()
+    valid_ids = [id for id in dtf_metadata[DEEZER_ID] if id not in MISSING_IDS]
+
 
     if not size:
-        size = len(dtf_metadata)
+        size = len(valid_ids)
 
     print(f"batch_size      : {batch_size}")
     print(f"epochs          : {epochs}")
@@ -69,10 +73,14 @@ def train_and_save_model(
                 "If you really want to overwrite it, please use force option -f, --force."
             )
 
-        model = initialize_first_model()
+        model = initialize_first_model(target)
+
+    # Train Test Split
+    split = TrainTestSplit(strategy="basic", ids=valid_ids)
+    train_ids, test_ids = TrainTestSplit.split_ids()
 
     # Train Model
-    for i in range(int(max_len_train_set / batch_size)):
+    for i in range(int(len(train_ids)/batch_size)):
         # Save model at each batch in case it crash,
         # we still have a partially train model
         if i % dump_frequency == 0:
