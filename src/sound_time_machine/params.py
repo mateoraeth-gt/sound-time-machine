@@ -20,7 +20,7 @@ TARGET_GENRES = [
 
 TARGET_GENRE = "genre_deezer"
 TARGET_DECADE = "decade"
-TARGET_YEAR =
+TARGET_YEAR = "year"
 
 TARGET = TARGET_GENRE
 

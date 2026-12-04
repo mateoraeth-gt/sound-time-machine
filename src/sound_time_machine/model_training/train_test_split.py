@@ -1,5 +1,5 @@
 import random
-from sklearn.model_selection import test_train_split
+from sklearn.model_selection import train_test_split
 
 
 BASIC = "basic"
@@ -14,7 +14,7 @@ class TrainTestSplit:
     def split_X_y(self, X, y):
         '''split done on target and feature'''
         if self.strategy==BASIC:
-            return test_train_split(X, y, test_size=self.test_size)
+            return train_test_split(X, y, test_size=self.test_size)
 
     def split_ids(self, ids):
         ''' Split on a list of ids'''
