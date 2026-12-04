@@ -152,7 +152,7 @@ def features_encoding(X:list):
     '''
     Allow to encode the samples numpy array into a normalized and ready-to-use numpy array
     '''
-    X_fourier = (np.array([signal_to_mel_spectrogram(x, sr=DEFAULT_SAMPLING_RATE) for x in X]))
+    X_fourier = (np.array([signal_to_mel_spectrogram(x, sampling_rate=DEFAULT_SAMPLING_RATE) for x in X]))
     X_fourier_scaled = X_fourier/X_fourier.min()
     return X_fourier_scaled
 
