@@ -97,3 +97,22 @@ def split_by_in_or_not(df_info, X_test_encoded, y_test_encoded, y_train, y_test)
     y_test_not_in_train = tf.gather(y_test_encoded, indexes_not_in_train)
 
     return X_test_in_train, X_test_not_in_train, y_test_in_train, y_test_not_in_train
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+
+    # Optional arguments:
+    parser.add_argument("-e", "--epochs", help="nb of epochs for evaluation", type=int)
+    parser.add_argument("-b", "--batch_size", help="batch_size for evaluation", type=int)
+    parser.add_argument("-s", "--size", help="Nb of mp3 for evaluation", type=int)
+
+    # Parse arguments received
+    args = parser.parse_args()
+
+    # Delete None args received
+    args_dict = {k: v for k, v in vars(args).items() if v is not None}
+
+    # Launch execution
+    print(evaluate_leakage_artists(**args_dict))
