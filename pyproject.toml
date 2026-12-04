@@ -8,6 +8,14 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+  "google-cloud-storage>=3.17.2",
+  "fastapi>=0.165.1",
+  "pandas>=3.1.2",
+  "uvicorn>=0.55.0",
+  "librosa>=1.0.1",
+  "tensorflow>=2.22.0",
+  "matplotlib>=3.11.2",
+  "numpy>=2.5.5",
 ]
 
 [project.scripts]
@@ -19,12 +27,9 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "google-cloud-storage>=3.17.2",
     "ipdb>=0.13.13",
     "ipykernel>=7.4.0",
     "ipython>=9.19.1",
-    "librosa>=1.0.1",
-    "matplotlib>=3.11.2",
     "mutagen>=1.48.1",
     "numpy>=2.5.5",
     "pandas>=3.1.1",
