@@ -29,8 +29,8 @@ def dummy(number: int):
     return {"result": number ** 2}
 
 # Predict endpoint
-@app.get("/predict")
-def predict_api(test: str):
+#@app.get("/predict")
+#def predict_api(test: str):
     """Fonction de prediction à partir d'un test"""
     new_data_X, new_data_y = load_data(size=1, start=502)
     music_mel_spec = features_encoding(new_data_X)
