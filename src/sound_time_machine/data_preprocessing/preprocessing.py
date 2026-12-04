@@ -178,17 +178,12 @@ def sample_target(ids, target=TARGET):
     mask = metadata_df[DEEZER_ID].isin(ids)
     return metadata_df[mask][[DEEZER_ID, target]]
 
-def feature_target_from(ids, from_local=False, spec_from_local=False):
-    if spec_from_local:
-        X = lc.load_spec(ids)
+def feature_target_from(ids, from_local=False):
+    if from_local:
+        X = lc.load_ids(ids)
     else:
-        if from_local:
-            X = lc.load_ids(ids)
-        else:
-            ids, X = lb.load_mp3s_from_bucket(ids=ids)
+        ids, X = lb.load_mp3s_from_bucket(ids=ids)
     y = sample_target(ids=ids)
-    if not spec_from_local:
-        X, y = manage_signals_file_sizes(X, y=y)
-        X = expand_dims(features_encoding(X),3)
+    X, y = manage_signals_file_sizes(X, y=y)
+    X = expand_dims(features_encoding(X),3)
     y = target_encoding(y)
-    return X, y
