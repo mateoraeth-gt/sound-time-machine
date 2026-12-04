@@ -1,5 +1,6 @@
 import pandas as pd
 import sys
+import joblib
 
 from sound_time_machine.data_preprocessing.preprocessing import (
     feature_target_from,
@@ -13,6 +14,8 @@ from sound_time_machine.model_training.registery import(
     save_model,
     model_exists,
 )
+from sound_time_machine.model_training.train_test_split import TrainTestSplit
+
 from sound_time_machine.params import *
 
 
@@ -29,14 +32,16 @@ def train_and_save_model(
     save: bool = True,
     model_path: str = None,
 ):
-    """Function to train the model on full data.
+    """Function to train the model on test data.
     As for now we haven't tf.dataset working
     we make an hand-made saving by batch"""
 
     dtf_metadata = get_metadata()
+    valid_ids = [id for id in dtf_metadata[DEEZER_ID] if id not in MISSING_IDS]
+
 
     if not size:
-        size = len(dtf_metadata)
+        size = len(valid_ids)
 
 
     print(f"batch_size      : {batch_size}")
@@ -47,7 +52,6 @@ def train_and_save_model(
     print(f"save            : {save}")
     print(f"model_path      : {model_path}")
 
-    max_len_train_set = int(size * 0.7)
     dump_frequency = 50
 
 
@@ -69,8 +73,12 @@ def train_and_save_model(
 
         model = initialize_first_model()
 
+    # Train Test Split
+    split = TrainTestSplit(strategy="basic", ids=valid_ids)
+    train_ids, test_ids = TrainTestSplit.split_ids()
+
     # Train Model
-    for i in range(int(max_len_train_set / batch_size)):
+    for i in range(int(len(train_ids)/batch_size)):
         # Save model at each batch in case it crash,
         # we still have a partially train model
         if i % dump_frequency == 0:
@@ -89,7 +97,7 @@ def train_and_save_model(
     # Save model
     if save:
         save_model(model, model_path)
-
+        joblib.dump(test_ids, f'{model_path}_test_ids')
 
 
 if __name__ == "__main__":
