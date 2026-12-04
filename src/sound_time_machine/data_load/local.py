@@ -26,7 +26,7 @@ LOCAL_IDS = pd.read_csv(f"{DATA_PREFIX}/mini_ids.csv")[DEEZER_ID].to_list()
 def load_data(*,
               size=DEFAULT_SIZE, start=DEFAULT_START,
               input=MP3,
-              target =GENRE,
+              target: str = GENRE,
               from_local=True,
               max_seconds: int = MAX_DURATION,
               sampling_rate: int = DEFAULT_SAMPLING_RATE
@@ -103,11 +103,20 @@ def load_mp3_from_ids(
 
 
 def load_spectrograms_from_ids(ids: list):
-    res = np.array([
-            np.load(f'{DATA_PREFIX}/melspec/{id}.npy')
-            for id in ids
-    ])
-    return res
+    shapes = []
+    res = []
+
+    for id in ids:
+        file_path = f'{DATA_PREFIX}/melspec/{id}.npy'
+        try:
+            content = np.load(file_path)
+            shapes += [content.shape]
+            res += [content]
+        except Exception as exc:
+            print(f"!!!! Spectrogram not loaded for id: {id}.")
+
+    print(f"Spectrogram shapes are : {set(shapes)}")
+    return np.array(res)
 
 
 def load_mp3s(

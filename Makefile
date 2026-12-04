@@ -13,7 +13,7 @@ train-genre:
 		--epochs 1 \
 		--size 20 \
 		--target genre \
-		--model_name CNN-model.joblib
+		--model_name CNN-model
 
 train-decade:
 	cd src && uv run python sound_time_machine/model_training/orchestrator.py \
@@ -22,14 +22,14 @@ train-decade:
 		--epochs 1 \
 		--size 20 \
 		--target decade \
-		--model_name CNN-model.joblib
+		--model_name CNN-model
 
 reports-genre:
 	cd src && uv run python sound_time_machine/model_evaluate/reports.py \
 			--target genre \
-			--model_name CNN-model.joblib
+			--model_name model_baseline_model
 
 reports-decade:
 	cd src && uv run python sound_time_machine/model_evaluate/reports.py \
 			--target decade \
-			--model_name CNN-model.joblib
+			--model_name CNN-model
