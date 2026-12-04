@@ -9,6 +9,6 @@ IDS_TO_REMOVE = {
 
 def remove_ids(path, ids, id_col="deezer_id"):
     meta = pd.read_csv(path, dtype={id_col: str})
-    meta[~meta[id_col].isin(ids)].to_csv(path, index=False)
+    meta[~meta[id_col].isin(ids)].to_csv(f'{path}_clean_csv', index=False)
 
-remove_ids("../data/metadata.csv", IDS_TO_REMOVE)
+remove_ids("../data/metadata", IDS_TO_REMOVE)
