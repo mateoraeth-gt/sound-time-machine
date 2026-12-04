@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import librosa
 from typing import Tuple
+from collections import Counter
 
 DATA_PREFIX = "../data"
 
@@ -110,12 +111,13 @@ def load_spectrograms_from_ids(ids: list):
         file_path = f'{DATA_PREFIX}/melspec/{id}.npy'
         try:
             content = np.load(file_path)
-            shapes += [content.shape]
-            res += [content]
+            shapes.append(content.shape)
+            res.append(content)
         except Exception as exc:
             print(f"!!!! Spectrogram not loaded for id: {id}.")
 
-    print(f"Spectrogram shapes are : {set(shapes)}")
+    shape_counts = dict(Counter(shapes))
+    print(f"Spectrogram shapes are : {shape_counts}")
     return np.array(res)
 
 
