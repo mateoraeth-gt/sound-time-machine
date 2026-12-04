@@ -14,3 +14,12 @@ train-genre:
 		--size 20 \
 		--model_folder genre \
 		--model_name CNN-model.joblib
+
+train-decade:
+	cd src && uv run python sound_time_machine/model_training/orchestrator.py \
+		--batch_size 64 \
+		--save \
+		--epochs 1 \
+		--size 20 \
+		--model_folder genre \
+		--model_name CNN-model.joblib
