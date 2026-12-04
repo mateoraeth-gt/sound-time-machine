@@ -1,19 +1,18 @@
 import pandas as pd
 import sys
 import argparse
+import joblib
 
 from sound_time_machine.data_preprocessing.preprocessing import (
     feature_target_from,
 )
-from sound_time_machine.model_training.model import (
-    model_fit,
-    initialize_first_model,
-)
+from sound_time_machine.model_training.model import model_fit
 from sound_time_machine.model_training.registery import(
     load_model,
     save_model,
     model_exists,
 )
+from sound_time_machine.model_creation.creation import initialize_first_model
 from sound_time_machine.model_training.train_test_split import TrainTestSplit
 from sound_time_machine.params import *
 
@@ -30,12 +29,14 @@ def train_and_save_model(*,
     use_existing: bool = False,
     save: bool = True,
     model_name: str = None,
-    model_folder: str = None,
     target: str = TARGET,
 ):
     """Function to train the model on full data.
     As for now we haven't tf.dataset working
-    we make an hand-made saving by batch"""
+    we make an hand-made saving by batch
+
+    target can be genre of decade
+    """
 
     dtf_metadata = get_metadata()
     valid_ids = [id for id in dtf_metadata[DEEZER_ID] if id not in MISSING_IDS]
@@ -51,9 +52,8 @@ def train_and_save_model(*,
     print(f"use_existing    : {use_existing}")
     print(f"save            : {save}")
     print(f"model_name      : {model_name}")
-    print(f"model_folder    : {model_folder}")
+    print(f"target    : {target}")
 
-    max_len_train_set = int(size * 0.7)
     dump_frequency = 50
 
 
@@ -61,15 +61,15 @@ def train_and_save_model(*,
     if use_existing:
         if not model_name:
             sys.exit(f"A model name must be specified.")
-        model = load_model(model_name, model_folder)
+        model = load_model(model_name, target)
     else:
         # check if a model already exist for this path
-        existency = model_exists(model_name, model_folder)
+        existency = model_exists(model_name, target)
 
         # if yes, block and plot a message to tell force to overwrite
         if existency and not force:
             sys.exit(
-                f"A model already exists at this path: {model_folder}/{model_name}. \n" +
+                f"A model already exists at this path: {target}/{model_name}. \n" +
                 "If you really want to overwrite it, please use force option -f, --force."
             )
 
@@ -77,7 +77,7 @@ def train_and_save_model(*,
 
     # Train Test Split
     split = TrainTestSplit(strategy="basic", ids=valid_ids)
-    train_ids, test_ids = TrainTestSplit.split_ids()
+    train_ids, test_ids = split.split_ids()
 
     # Train Model
     for i in range(int(len(train_ids)/batch_size)):
@@ -85,7 +85,7 @@ def train_and_save_model(*,
         # we still have a partially train model
         if i % dump_frequency == 0:
             if save:
-                save_model(model, model_name, model_folder)
+                save_model(model, model_name, target)
 
         # select the batch
         ids = dtf_metadata[DEEZER_ID][i*8:(i+1)*8]
@@ -98,7 +98,8 @@ def train_and_save_model(*,
 
     # Save model
     if save:
-        save_model(model, model_name, model_folder)
+        save_model(model, model_name, target)
+        joblib.dump(test_ids, f'{target}/{model_name}_test_ids.joblib')
 
 
 
