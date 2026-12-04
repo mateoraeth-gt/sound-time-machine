@@ -3,7 +3,6 @@ FastAPI application for serving our sound machine model.
 """
 
 import os
-import pandas as pd
 import librosa
 import json
 from fastapi import FastAPI
