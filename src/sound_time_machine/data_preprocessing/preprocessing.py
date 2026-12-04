@@ -1,0 +1,190 @@
+import numpy as np
+import pandas as pd
+import librosa
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import LabelEncoder
+from keras.ops import expand_dims
+from keras.utils import to_categorical
+from typing import Tuple
+
+import sound_time_machine.data_load.cloud as lb
+import sound_time_machine.data_load.local as lc
+from sound_time_machine.params import *
+
+MAX_SECONDS = 30
+MIN_SECONDS = 25
+FILL_SIGNAL_VALUE = -1.0
+
+
+def signal_to_fft(data_signal: np.ndarray) -> np.ndarray:
+    """Get the Fast Fourier Transform from an MP3 signal """
+    fft = np.abs(librosa.stft(data_signal, hop_length=HOP_LENGTH))
+    return fft
+
+
+def signal_to_spectrogram(data_signal: np.ndarray) -> np.ndarray:
+    """Function to compute a spectrogram from a MP3 data
+    Args:
+        data_signal: np.array of the audio signal
+        sr: Sample Rate of the mp3 audio
+    Returns:
+        A spectogram
+    """
+    # 1. Spectrogramme d'amplitude
+    spec = signal_to_fft(data_signal)
+    # 2. Conversion en décibels (0 dB = le son le plus fort du fichier)
+    spec = np.array(librosa.amplitude_to_db(spec, ref=np.max))
+    return spec
+
+
+def signal_to_mel_spectrogram(
+    data_signal: np.ndarray,
+    sampling_rate: int = DEFAULT_SAMPLING_RATE,
+    n_fft: int = N_FFT,
+    hop_lenght: int = HOP_LENGTH
+) -> np.ndarray:
+    """Transform a mp3 signal into a MEL spectrogram"""
+    mel_spect = librosa.feature.melspectrogram(
+        y=data_signal,
+        sr=sampling_rate,
+        n_fft=n_fft,
+        hop_length=hop_lenght,
+    )
+    mel_spect = librosa.power_to_db(mel_spect, ref=np.max)
+    return mel_spect
+
+
+def mp3_to_spec(
+    signal, *,
+    force_max_size: bool = True,
+    max_seconds: int = MAX_SECONDS,
+    min_seconds: int = MIN_SECONDS,
+    fill_signal: bool = True,
+    fill_value: int = FILL_SIGNAL_VALUE,
+    min_signal_size = DEFAULT_SAMPLING_RATE * MIN_SECONDS
+    ):
+        min_signal_size = DEFAULT_SAMPLING_RATE * min_seconds
+        if force_max_size:
+            signal = cut_signal_to(signal=signal)
+        if fill_signal:
+            signal = fill_signal_with(
+                signal=signal,
+                sample_rate=DEFAULT_SAMPLING_RATE,
+                fill_value=fill_value,
+                 max_seconds=max_seconds,
+                min_seconds=min_seconds
+                )
+
+                 # case the signal lenght is upper than min_second_size,
+                 #  --> we append the signal to final list
+                 #  --> otherwise we do not take it into consideration
+        if len(signal) > min_signal_size:
+            return signal.tolist()
+
+def manage_signals_file_sizes(
+    X: list[np.ndarray],
+    y: pd.DataFrame = None,
+    ) -> Tuple[np.ndarray, pd.DataFrame]:
+    """This function uniformize the signals sizes.
+    NB: this function assumes the files has been loaded with a fixed
+    sampling rate of load.DEFAULT_SAMPLING_RATE value
+
+    Returns:
+        A np.ndarray of the selected and resized signals."""
+
+    new_X = []
+
+    if y is not None:
+        y_bis = y.reset_index(drop=False)
+
+    for idx, signal in enumerate(X):
+        signal = mp3_to_spec(signal)
+
+        if signal:
+            new_X.append(signal)
+        else:
+            if y_bis is not None:
+                print(f"Delete deezer_id: {y_bis.iloc[idx][DEEZER_ID]}, at idx: {idx}: ")
+                y_bis = y_bis.drop([idx])
+
+    if y is not None:
+        y_bis = y_bis.set_index(DEEZER_ID)
+
+    return np.array(new_X), y_bis
+
+
+def cut_signal_to(
+    signal,
+    sample_rate: int = DEFAULT_SAMPLING_RATE,
+    max_seconds: int = MAX_SECONDS
+) -> np.ndarray:
+    """In case signal length is upper than max_bit_size, we cut the signal"""
+    max_signal_size = sample_rate * max_seconds
+
+    if len(signal) > max_signal_size:
+        signal = signal[:max_signal_size]
+
+    return signal
+
+
+def fill_signal_with(
+    signal: np.ndarray,
+    sample_rate: int = DEFAULT_SAMPLING_RATE,
+    max_seconds: int = MAX_SECONDS,
+    min_seconds: int = MIN_SECONDS,
+    fill_value: int = FILL_SIGNAL_VALUE,
+) -> np.ndarray:
+    """In case the signal is in between MAX_SECONDS and MIN_SECONDS values, we fill it with fill value"""
+    max_signal_size = sample_rate * max_seconds
+    min_signal_size = sample_rate * min_seconds
+
+    if len(signal) > min_signal_size and len(signal) < max_signal_size:
+        fill_numbers = max_signal_size - len(signal)
+        signal = np.concatenate(
+            (signal, np.ones(fill_numbers) * fill_value),
+            axis=0
+        )
+    return signal
+
+
+# Encoding Features & Targets
+
+def features_encoding(X:list):
+    '''
+    Allow to encode the samples numpy array into a normalized and ready-to-use numpy array
+    '''
+    X_fourier = (np.array([signal_to_mel_spectrogram(x) for x in X]))
+    X_fourier_scaled = X_fourier/X_fourier.min()
+    return X_fourier_scaled
+
+def target_encoding(y=pd.DataFrame, target_column='genre_deezer'):
+    '''
+    Categorical encoding for targets
+    '''
+    encoder = LabelEncoder()
+    encoder.fit(TARGET_GENRES)
+    y_encoded = to_categorical(encoder.transform(y[target_column]), num_classes=len(TARGET_GENRES))
+
+    return y_encoded
+
+
+def expanding_dims_for_model(X_train, X_test):
+    X_train_scaled = expand_dims(X_train, 3)
+    X_test_scaled = expand_dims(X_test, 3)
+    return X_train_scaled, X_test_scaled
+
+def sample_target(ids, target=TARGET):
+    metadata_df = pd.read_csv(METADATA)
+    mask = metadata_df[DEEZER_ID].isin(ids)
+    return metadata_df[mask][[DEEZER_ID, target]]
+
+def feature_target_from(ids, from_local=False):
+    if from_local:
+        X = lc.load_ids(ids)
+    else:
+        ids, X = lb.load_mp3s_from_bucket(ids=ids)
+    y = sample_target(ids=ids)
+    X, y = manage_signals_file_sizes(X, y=y)
+    X = expand_dims(features_encoding(X),3)
+    y = target_encoding(y)
+    return X, y

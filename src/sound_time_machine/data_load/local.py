@@ -1,0 +1,105 @@
+import pandas as pd
+import numpy as np
+import librosa
+from typing import Tuple
+
+DATA_PREFIX = "../data"
+
+GENRE = 'genre_deezer'
+
+DEEZER_ID = 'deezer_id'
+
+DEFAULT_SIZE = 10
+DEFAULT_START = 0
+
+DEFAULT_SAMPLING_RATE = 22050
+
+MP3 = 'mp3'
+SPECTOGRAM = 'spectogram'
+MAX_DURATION = 30
+
+LOCAL_IDS = pd.read_csv(f"{DATA_PREFIX}/mini_ids.csv")[DEEZER_ID].to_list()
+
+
+# Main function
+
+def load_data(*,
+              size=DEFAULT_SIZE, start=DEFAULT_START,
+              input=MP3,
+              target =GENRE,
+              from_local=True,
+              max_seconds: int = MAX_DURATION,
+              sampling_rate: int = DEFAULT_SAMPLING_RATE
+    ) -> Tuple[list[np.array], pd.DataFrame]:
+    f'''load {size} X, y elements from the data, with y the specified {target}
+    {input} : either 'mp3' or 'spectogram'
+    '''
+    if from_local:
+        X = None
+        if input == MP3:
+            X = load_mp3s(size, start, sampling_rate, max_seconds)
+        if input == SPECTOGRAM:
+            X = load_spectrograms(size, start)
+        y = load_target(LOCAL_IDS[start:start+size], target)
+        return X, y
+
+# Target
+
+def load_target(ids: list[str], target=GENRE) -> pd.DataFrame:
+    ''' load the feature csv with relevant targets from the metadata csv'''
+    df = pd.read_csv(f"{DATA_PREFIX}/metadata.csv")
+    mask = df[DEEZER_ID].isin(ids)
+    return df[mask][[DEEZER_ID, target]].set_index(DEEZER_ID)
+
+# Inputs
+
+def load_spectrograms(size=DEFAULT_SIZE, start=DEFAULT_START) -> np.ndarray:
+    return np.array([
+        np.load(f'{DATA_PREFIX}/melspec/{id}.npy')
+        for id in LOCAL_IDS[start:start+size]
+    ])
+
+
+def load_ids(
+    ids,
+    sampling_rate: int = DEFAULT_SAMPLING_RATE,
+    max_seconds: int = MAX_DURATION):
+
+    res = []
+    max_duration = max_seconds * sampling_rate
+
+    for id in ids:
+        input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
+        duration = librosa.get_duration(path=input_path)
+
+        res += [
+            librosa.load(
+                input_path,
+                    sr=sampling_rate,
+                    duration=max_duration if duration > max_duration else None
+                    )[0]
+                ]
+    return res
+
+def load_mp3s(
+    size: int = DEFAULT_SIZE,
+    start: int = DEFAULT_START,
+    sampling_rate: int = DEFAULT_SAMPLING_RATE,
+    max_seconds: int = MAX_DURATION
+) -> np.ndarray:
+
+    return load_ids(LOCAL_IDS[start:start+size], sampling_rate, max_seconds)
+
+
+def get_mp3s_file_path(
+    size=DEFAULT_SIZE,
+    start=DEFAULT_START,
+) -> np.ndarray:
+
+    res = []
+
+    for id in LOCAL_IDS[start:start+size]:
+        input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
+        res += [input_path]
+
+    return res
