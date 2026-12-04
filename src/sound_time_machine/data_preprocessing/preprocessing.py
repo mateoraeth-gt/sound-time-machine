@@ -8,12 +8,8 @@ from keras.utils import to_categorical
 from typing import Tuple
 
 import sound_time_machine.data_load.cloud as lb
+import sound_time_machine.data_load.local as lc
 from sound_time_machine.params import *
-
-from sound_time_machine.data_load.local import DEFAULT_SAMPLING_RATE
-
-HOP_LENGTH = 512
-N_FFT = 2048
 
 MAX_SECONDS = 30
 MIN_SECONDS = 25
@@ -58,14 +54,36 @@ def signal_to_mel_spectrogram(
     return mel_spect
 
 
-def manage_signals_file_sizes(
-    X: list[np.ndarray],
-    y: pd.DataFrame = None,
+def mp3_to_spec(
+    signal, *,
     force_max_size: bool = True,
     max_seconds: int = MAX_SECONDS,
     min_seconds: int = MIN_SECONDS,
     fill_signal: bool = True,
     fill_value: int = FILL_SIGNAL_VALUE,
+    min_signal_size = DEFAULT_SAMPLING_RATE * MIN_SECONDS
+    ):
+        min_signal_size = DEFAULT_SAMPLING_RATE * min_seconds
+        if force_max_size:
+            signal = cut_signal_to(signal=signal)
+        if fill_signal:
+            signal = fill_signal_with(
+                signal=signal,
+                sample_rate=DEFAULT_SAMPLING_RATE,
+                fill_value=fill_value,
+                 max_seconds=max_seconds,
+                min_seconds=min_seconds
+                )
+
+                 # case the signal lenght is upper than min_second_size,
+                 #  --> we append the signal to final list
+                 #  --> otherwise we do not take it into consideration
+        if len(signal) > min_signal_size:
+            return signal.tolist()
+
+def manage_signals_file_sizes(
+    X: list[np.ndarray],
+    y: pd.DataFrame = None,
     ) -> Tuple[np.ndarray, pd.DataFrame]:
     """This function uniformize the signals sizes.
     NB: this function assumes the files has been loaded with a fixed
@@ -76,31 +94,14 @@ def manage_signals_file_sizes(
 
     new_X = []
 
-    min_signal_size = DEFAULT_SAMPLING_RATE * min_seconds
-
-
     if y is not None:
         y_bis = y.reset_index(drop=False)
 
     for idx, signal in enumerate(X):
+        signal = mp3_to_spec(signal)
 
-        if force_max_size:
-            signal = cut_signal_to(signal=signal)
-
-        if fill_signal:
-            signal = fill_signal_with(
-                signal=signal,
-                sample_rate=DEFAULT_SAMPLING_RATE,
-                fill_value=fill_value,
-                max_seconds=max_seconds,
-                min_seconds=min_seconds,
-            )
-
-        # case the signal lenght is upper than min_second_size,
-        #  --> we append the signal to final list
-        #  --> otherwise we do not take it into consideration
-        if len(signal) > min_signal_size:
-            new_X.append(signal.tolist())
+        if signal:
+            new_X.append(signal)
         else:
             if y_bis is not None:
                 print(f"Delete deezer_id: {y_bis.iloc[idx][DEEZER_ID]}, at idx: {idx}: ")
@@ -152,7 +153,7 @@ def features_encoding(X:list):
     '''
     Allow to encode the samples numpy array into a normalized and ready-to-use numpy array
     '''
-    X_fourier = (np.array([signal_to_mel_spectrogram(x, sr=DEFAULT_SAMPLING_RATE) for x in X]))
+    X_fourier = (np.array([signal_to_mel_spectrogram(x) for x in X]))
     X_fourier_scaled = X_fourier/X_fourier.min()
     return X_fourier_scaled
 
@@ -177,8 +178,11 @@ def sample_target(ids, target=TARGET):
     mask = metadata_df[DEEZER_ID].isin(ids)
     return metadata_df[mask][[DEEZER_ID, target]]
 
-def feature_target_from(ids):
-    ids, X = lb.load_mp3s_from_bucket(ids=ids)
+def feature_target_from(ids, from_local=False):
+    if from_local:
+        X = lc.load_ids(ids)
+    else:
+        ids, X = lb.load_mp3s_from_bucket(ids=ids)
     y = sample_target(ids=ids)
     X, y = manage_signals_file_sizes(X, y=y)
     X = expand_dims(features_encoding(X),3)
