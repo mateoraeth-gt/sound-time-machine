@@ -15,7 +15,7 @@ DEFAULT_START = 0
 DEFAULT_SAMPLING_RATE = 22050
 
 MP3 = 'mp3'
-SPECTOGRAM = 'spectogram'
+SPECTROGRAM = 'spectrogram'
 MAX_DURATION = 30
 
 LOCAL_IDS = pd.read_csv(f"{DATA_PREFIX}/mini_ids.csv")[DEEZER_ID].to_list()
@@ -32,13 +32,13 @@ def load_data(*,
               sampling_rate: int = DEFAULT_SAMPLING_RATE
     ) -> Tuple[list[np.array], pd.DataFrame]:
     f'''load {size} X, y elements from the data, with y the specified {target}
-    {input} : either 'mp3' or 'spectogram'
+    {input} : either 'mp3' or 'spectrogram'
     '''
     if from_local:
         X = None
         if input == MP3:
             X = load_mp3s(size, start, sampling_rate, max_seconds)
-        if input == SPECTOGRAM:
+        if input == SPECTROGRAM:
             X = load_spectrograms(size, start)
         y = load_target(LOCAL_IDS[start:start+size], target)
         return X, y
@@ -69,13 +69,13 @@ def load_data_from_ids(
     sampling_rate: int = DEFAULT_SAMPLING_RATE
 ):
     f'''load ids X, y elements from the data, with y the specified {target}
-    {input} : either 'mp3' or 'spectogram'
+    {input} : either 'mp3' or 'spectrogram'
     '''
     if from_local:
             X = None
             if input == MP3:
                 X = load_mp3_from_ids(ids, sampling_rate, max_seconds)
-            if input == SPECTOGRAM:
+            if input == SPECTROGRAM:
                 X = load_spectrograms_from_ids(ids)
             y = load_target(ids, target)
             return X, y

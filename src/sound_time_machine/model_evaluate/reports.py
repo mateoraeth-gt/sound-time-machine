@@ -4,7 +4,7 @@ import joblib
 from sound_time_machine.model_evaluate.classification_report import plot_classification_report
 from sound_time_machine.model_evaluate.confusion_matrix import plot_confusion_matrix
 from sound_time_machine.model_training.registery import load_model
-from sound_time_machine.params import TARGET_GENRE, TARGET_DECADE, BASIC
+from sound_time_machine.params import TARGET_GENRE, TARGET_DECADE, BASIC, SPECTROGRAM
 from sound_time_machine.data_load.local import load_data_from_ids
 
 def save_reports(model_name: str, target: str):
@@ -16,7 +16,11 @@ def save_reports(model_name: str, target: str):
 
     # Get test_set
     test_ids = get_test_ids_of_a_model(model_name, target)
-    X_test, y_true = load_data_from_ids()
+    X_test, y_true = load_data_from_ids(
+        ids=test_ids,
+        input=SPECTROGRAM,
+        target=target
+    )
 
 
     y_pred = model.predict(X_test)
