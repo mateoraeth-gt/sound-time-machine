@@ -4,19 +4,19 @@ from tensorflow.data import AUTOTUNE
 DEEZER_ID = 'deezer_id'
 
 TARGET_GENRES = [
-    'Jazz/Blues',
-    'Rap',
-    'R&B/Soul',
-    'Rock',
-    'Pop',
-    'Électro/Dance',
-    'Reggae',
-    'Folk/Country',
-    'Latin',
-    'Chanson/Variété',
-    'Monde',
     'Autre',
-]
+    'Chanson/Variété',
+    'Folk/Country',
+    'Jazz/Blues',
+    'Latin',
+    'Monde',
+    'Pop',
+    'R&B/Soul',
+    'Rap',
+    'Reggae',
+    'Rock',
+    'Électro/Dance'
+    ]
 
 TARGET = "genre_deezer"
 
