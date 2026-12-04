@@ -1,5 +1,6 @@
 import pandas as pd
 import sys
+import argparse
 
 from sound_time_machine.data_preprocessing.preprocessing import (
     feature_target_from,
@@ -27,7 +28,8 @@ def train_and_save_model(
     force: bool = False,
     use_existing: bool = False,
     save: bool = True,
-    model_path: str = None,
+    model_name: str = None,
+    model_folder: str = None,
 ):
     """Function to train the model on full data.
     As for now we haven't tf.dataset working
@@ -38,14 +40,14 @@ def train_and_save_model(
     if not size:
         size = len(dtf_metadata)
 
-
     print(f"batch_size      : {batch_size}")
     print(f"epochs          : {epochs}")
     print(f"size            : {size}")
     print(f"force           : {force}")
     print(f"use_existing    : {use_existing}")
     print(f"save            : {save}")
-    print(f"model_path      : {model_path}")
+    print(f"model_name      : {model_name}")
+    print(f"model_folder    : {model_folder}")
 
     max_len_train_set = int(size * 0.7)
     dump_frequency = 50
@@ -53,17 +55,17 @@ def train_and_save_model(
 
     # Get or initialize model
     if use_existing:
-        if not model_path:
-            sys.exit(f"A model path must be specified.")
-        model = load_model(model_path)
+        if not model_name:
+            sys.exit(f"A model name must be specified.")
+        model = load_model(model_name, model_folder)
     else:
         # check if a model already exist for this path
-        existency = model_exists(model_path)
+        existency = model_exists(model_name, model_folder)
 
         # if yes, block and plot a message to tell force to overwrite
         if existency and not force:
             sys.exit(
-                f"A model already exists at this path: {model_path}. \n" +
+                f"A model already exists at this path: {model_folder}/{model_name}. \n" +
                 "If you really want to overwrite it, please use force option -f, --force."
             )
 
@@ -75,7 +77,7 @@ def train_and_save_model(
         # we still have a partially train model
         if i % dump_frequency == 0:
             if save:
-                save_model(model, model_path)
+                save_model(model, model_name, model_folder)
 
         # select the batch
         ids = dtf_metadata[DEEZER_ID][i*8:(i+1)*8]
@@ -88,22 +90,20 @@ def train_and_save_model(
 
     # Save model
     if save:
-        save_model(model, model_path)
+        save_model(model, model_name, model_folder)
 
 
 
 if __name__ == "__main__":
-    import argparse
     parser = argparse.ArgumentParser()
-
-    model_path = '../model/baseline_1_full_epoch.joblib'
 
     # Optional arguments:
     parser.add_argument("-e", "--epochs", help="nb of epochs for evaluation", type=int)
     parser.add_argument("-b", "--batch_size", help="batch_size for evaluation", type=int)
     parser.add_argument("-s", "--size", help="Nb of mp3 for evaluation", type=int)
 
-    parser.add_argument("-p", "--model_path", help="Path of the model", type=str)
+    parser.add_argument("-mn", "--model_name", help="Name of the model", type=str)
+    parser.add_argument("-mf", "--model_folder", help="Folder of the model", type=str)
 
     parser.add_argument(
         "-ue", "--use_existing",
@@ -120,8 +120,6 @@ if __name__ == "__main__":
         help="Force to overwrite the model when saving it.",
         type=bool, action=argparse.BooleanOptionalAction, default=False
     )
-
-
 
     # Parse arguments received
     args = parser.parse_args()

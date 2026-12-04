@@ -11,4 +11,6 @@ train-genre:
 		--batch_size 64 \
 		--save \
 		--epochs 1 \
-		--model_path ../models/genre/CNN-model.joblib
+		--size 20 \
+		--model_folder genre \
+		--model_name CNN-model.joblib
