@@ -104,7 +104,6 @@ def train_and_save_model(*,
         joblib.dump(test_ids, f'{target}/{model_name}_test_ids.joblib')
 
 
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
 

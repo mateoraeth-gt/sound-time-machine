@@ -15,7 +15,7 @@ DEFAULT_START = 0
 DEFAULT_SAMPLING_RATE = 22050
 
 MP3 = 'mp3'
-SPECTOGRAM = 'spectogram'
+SPECTROGRAM = 'spectrogram'
 MAX_DURATION = 30
 
 LOCAL_IDS = pd.read_csv(f"{DATA_PREFIX}/mini_ids.csv")[DEEZER_ID].to_list()
@@ -32,13 +32,13 @@ def load_data(*,
               sampling_rate: int = DEFAULT_SAMPLING_RATE
     ) -> Tuple[list[np.array], pd.DataFrame]:
     f'''load {size} X, y elements from the data, with y the specified {target}
-    {input} : either 'mp3' or 'spectogram'
+    {input} : either 'mp3' or 'spectrogram'
     '''
     if from_local:
         X = None
         if input == MP3:
             X = load_mp3s(size, start, sampling_rate, max_seconds)
-        if input == SPECTOGRAM:
+        if input == SPECTROGRAM:
             X = load_spectrograms(size, start)
         y = load_target(LOCAL_IDS[start:start+size], target)
         return X, y
@@ -60,26 +60,55 @@ def load_spectrograms(size=DEFAULT_SIZE, start=DEFAULT_START) -> np.ndarray:
     ])
 
 
-def load_ids(
+def load_data_from_ids(
     ids,
-    sampling_rate: int = DEFAULT_SAMPLING_RATE,
-    max_seconds: int = MAX_DURATION):
+    input: str = MP3,
+    target: str = GENRE,
+    from_local: bool = True,
+    max_seconds: int = MAX_DURATION,
+    sampling_rate: int = DEFAULT_SAMPLING_RATE
+):
+    f'''load ids X, y elements from the data, with y the specified {target}
+    {input} : either 'mp3' or 'spectrogram'
+    '''
+    if from_local:
+            X = None
+            if input == MP3:
+                X = load_mp3_from_ids(ids, sampling_rate, max_seconds)
+            if input == SPECTROGRAM:
+                X = load_spectrograms_from_ids(ids)
+            y = load_target(ids, target)
+            return X, y
 
+
+def load_mp3_from_ids(
+    ids: list,
+    max_seconds: int = MAX_DURATION,
+    sampling_rate: int = DEFAULT_SAMPLING_RATE
+):
     res = []
     max_duration = max_seconds * sampling_rate
-
     for id in ids:
-        input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
-        duration = librosa.get_duration(path=input_path)
+            input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
+            duration = librosa.get_duration(path=input_path)
 
-        res += [
-            librosa.load(
-                input_path,
-                    sr=sampling_rate,
-                    duration=max_duration if duration > max_duration else None
-                    )[0]
-                ]
+            res += [
+                librosa.load(
+                    input_path,
+                        sr=sampling_rate,
+                        duration=max_duration if duration > max_duration else None
+                        )[0]
+                    ]
     return res
+
+
+def load_spectrograms_from_ids(ids: list):
+    res = np.array([
+            np.load(f'{DATA_PREFIX}/melspec/{id}.npy')
+            for id in ids
+    ])
+    return res
+
 
 def load_mp3s(
     size: int = DEFAULT_SIZE,

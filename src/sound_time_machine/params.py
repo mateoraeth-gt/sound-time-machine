@@ -47,6 +47,7 @@ MISSING_IDS = [
 
 # Inputs
 ## MP3
+SPECTROGRAM = 'spectrogram'
 
 DEFAULT_SAMPLING_RATE = 22050
 
@@ -58,3 +59,6 @@ N_FFT = 2048
 # Training
 AUTOTUNE = AUTOTUNE
 BATCH_SIZE = 8
+
+# Strategy
+BASIC = "basic"
