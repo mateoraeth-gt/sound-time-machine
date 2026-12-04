@@ -3,8 +3,9 @@ import os
 import joblib
 import pandas as pd
 from sound_time_machine.data_load.cloud import download_blob
-
-TARGET_GENRES = os.environ.get("TARGET_GENRES")
+from sound_time_machine.params import TARGET_GENRES
+from sound_time_machine.data_load.local import load_data
+from sound_time_machine.data_preprocessing.preprocessing import features_encoding, expand_dims
 
 
 def load_model():
@@ -39,8 +40,10 @@ if __name__ == "__main__":
     model = load_model()
 
     # Sample input data
-    sample_data = pd.read_csv("data/sample_input.csv")
+    sample_data = load_data(size=1, start=0)[0]
+    scaled_sample = features_encoding(sample_data)
+    scaled_sample = expand_dims(scaled_sample, axis=3)
 
     # Run predictions
-    predictions = predict(model, sample_data)
+    predictions = predict(model, scaled_sample)
     print("Predictions:", predictions)
