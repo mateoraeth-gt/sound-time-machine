@@ -3,13 +3,12 @@ FastAPI application for serving our sound machine model.
 """
 
 import os
-import librosa
 import json
 from fastapi import FastAPI
 
 
 from sound_time_machine.data_preprocessing.preprocessing import features_encoding
-from sound_time_machine.predict.predict import load_model, predict, predict_dataFrame
+from sound_time_machine.predict.predict import load_data, load_model, predict, predict_dataFrame
 from keras.ops import expand_dims
 
 MODEL_PATH = 'model/baseline_model.joblib'
@@ -31,10 +30,10 @@ def dummy(number: int):
 
 # Predict endpoint
 @app.get("/predict")
-def predict_api(mp3_path: str):
+def predict_api(test: str):
     """Fonction de prediction à partir d'un mp3"""
-    signal = [librosa.load(mp3_path)[0]]
-    music_mel_spec = features_encoding(signal)
+    new_data_X, new_data_y = load_data(size=1, start=502)
+    music_mel_spec = features_encoding(new_data_X)
     scaled_spec = expand_dims(music_mel_spec, 3)
 
     model = load_model()
