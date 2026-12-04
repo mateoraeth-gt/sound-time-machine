@@ -1,17 +1,20 @@
 import pandas as pd
 import sys
 import argparse
+import argparse
 import joblib
 
 from sound_time_machine.data_preprocessing.preprocessing import (
     feature_target_from,
 )
 from sound_time_machine.model_training.model import model_fit
+from sound_time_machine.model_training.model import model_fit
 from sound_time_machine.model_training.registery import(
     load_model,
     save_model,
     model_exists,
 )
+from sound_time_machine.model_creation.creation import initialize_first_model
 from sound_time_machine.model_creation.creation import initialize_first_model
 from sound_time_machine.model_training.train_test_split import TrainTestSplit
 from sound_time_machine.params import *
@@ -34,7 +37,6 @@ def train_and_save_model(*,
     """Function to train the model on train data.
     As for now we haven't tf.dataset working
     we make an hand-made saving by batch
-
     target can be genre of decade
     """
 
@@ -52,7 +54,7 @@ def train_and_save_model(*,
     print(f"use_existing    : {use_existing}")
     print(f"save            : {save}")
     print(f"model_name      : {model_name}")
-    print(f"target    : {target}")
+    print(f"target          : {target}")
 
     dump_frequency = 50
 
@@ -112,7 +114,7 @@ if __name__ == "__main__":
     parser.add_argument("-s", "--size", help="Nb of mp3 for evaluation", type=int)
 
     parser.add_argument("-mn", "--model_name", help="Name of the model", type=str)
-    parser.add_argument("-mf", "--model_folder", help="Folder of the model", type=str)
+    parser.add_argument("-mt", "--target", help="Target type [genre/decade] also used as folder of the model", type=str)
 
     parser.add_argument(
         "-ue", "--use_existing",

@@ -13,7 +13,7 @@ from sound_time_machine.params import *
 
 MAX_SECONDS = 30
 MIN_SECONDS = 25
-FILL_SIGNAL_VALUE = -1.0
+FILL_SIGNAL_VALUE = 0
 
 
 def signal_to_fft(data_signal: np.ndarray) -> np.ndarray:
