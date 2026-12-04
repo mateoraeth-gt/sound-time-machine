@@ -9,8 +9,9 @@ import numpy as np
 
 from sound_time_machine.data_load.cloud import get_bucket, list_mp3_ids, load_mp3
 from sound_time_machine.params import BATCH_SIZE, DEFAULT_SAMPLING_RATE, HOP_LENGTH, N_FFT
+from sound_time_machine.data_preprocessing.preprocessing import signal_to_mel_spectrogram
 
-N_BATCHES = 3           # 3*8 = 24 morceaux
+N_BATCHES = 3           # 3*8 = 24 morceaux (2737 batches au total)
 
 MAX_SECONDS = 30
 MIN_SECONDS = 25
@@ -32,17 +33,6 @@ def prepare_signal(signal):
     return np.concatenate([signal, silence])
 
 
-def signal_to_melspec(signal):
-
-    mel = librosa.feature.melspectrogram(
-        y=signal,
-        sr=DEFAULT_SAMPLING_RATE,
-        n_fft=N_FFT,
-        hop_length=HOP_LENGTH,
-    )
-
-    return librosa.power_to_db(mel, ref=np.max)
-
 
 def generate_specs():
 
@@ -61,7 +51,7 @@ def generate_specs():
             try:
                 signal = prepare_signal(load_mp3(bucket, deezer_id))
                 if signal is not None:
-                    np.save(path, signal_to_melspec(signal).astype(np.float16))
+                    np.save(path, signal_to_mel_spectrogram(signal).astype(np.float16))
             except Exception:
                 pass                   # si le .npy ne se fait pas, on passe au suivant
 
