@@ -89,6 +89,26 @@ def load_mp3s_from_bucket(*,
     signals = [load_mp3(bucket, deezer_id, sampling_rate) for deezer_id in ids]
     return ids, signals
 
+# Fonction principale : Télécharger des blob depuis le bucket
+
+def download_blob(
+    bucket_name: str,
+    source_blob_name: str,
+    destination_file_name: str
+):
+    """Downloads a blob from the bucket.
+
+    Params:
+    - bucket_name: str, name of the GCS bucket
+    - source_blob_name: str, name of the blob in the bucket
+    - destination_file_name: str, local path to save the downloaded file
+    """
+    storage_client = storage.Client()
+    bucket = storage_client.bucket(bucket_name)
+
+    blob = bucket.blob(source_blob_name)
+    blob.download_to_filename(destination_file_name)
+
 
 def list_blobs(bucket_name: str = None, prefix: str = "mp3/") -> list:
     """Lists all the blobs in the bucket.
