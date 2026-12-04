@@ -60,6 +60,27 @@ def load_spectrograms(size=DEFAULT_SIZE, start=DEFAULT_START) -> np.ndarray:
     ])
 
 
+def load_ids(
+    ids,
+    sampling_rate: int = DEFAULT_SAMPLING_RATE,
+    max_seconds: int = MAX_DURATION):
+
+    res = []
+    max_duration = max_seconds * sampling_rate
+
+    for id in ids:
+        input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
+        duration = librosa.get_duration(path=input_path)
+
+        res += [
+            librosa.load(
+                input_path,
+                    sr=sampling_rate,
+                    duration=max_duration if duration > max_duration else None
+                    )[0]
+                ]
+    return res
+
 def load_mp3s(
     size: int = DEFAULT_SIZE,
     start: int = DEFAULT_START,
@@ -67,24 +88,7 @@ def load_mp3s(
     max_seconds: int = MAX_DURATION
 ) -> np.ndarray:
 
-    res = []
-
-    max_duration = max_seconds * sampling_rate
-
-    for id in LOCAL_IDS[start:start+size]:
-        input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
-
-        duration = librosa.get_duration(path=input_path)
-
-        res += [
-            librosa.load(
-                input_path,
-                sr=sampling_rate,
-                duration=max_duration if duration > max_duration else None
-                )[0]
-            ]
-
-    return res
+    return load_ids(LOCAL_IDS[start:start+size], sampling_rate, max_seconds)
 
 
 def get_mp3s_file_path(
