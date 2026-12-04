@@ -31,7 +31,7 @@ def dummy(number: int):
 # Predict endpoint
 @app.get("/predict")
 def predict_api(test: str):
-    """Fonction de prediction à partir d'un mp3"""
+    """Fonction de prediction à partir d'un test"""
     new_data_X, new_data_y = load_data(size=1, start=502)
     music_mel_spec = features_encoding(new_data_X)
     scaled_spec = expand_dims(music_mel_spec, 3)
