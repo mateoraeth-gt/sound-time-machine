@@ -187,4 +187,3 @@ def feature_target_from(ids, from_local=False):
     X, y = manage_signals_file_sizes(X, y=y)
     X = expand_dims(features_encoding(X),3)
     y = target_encoding(y)
-    return X, y
