@@ -7,10 +7,7 @@ from keras import layers, models
 from sound_time_machine.params import *
 
 # Baseline model
-
-MP3_INPUT_SHAPE = (128, 1292, 1)
-SPECTROGRAM_INPT_SHAPE = (128, 128, 3)
-
+# INPUT_SHAPE, INPUT_SHAPE_30S et INPUT_SHAPE_5S, MP3_INPUT_SHAPE, SPECTROGRAM_INPUT_SHAPE sont dans params.py
 
 
 def last_layer(target: str = TARGET, *, only_safe_genres=False, only_safe_decades=False):
@@ -34,12 +31,13 @@ def last_layer(target: str = TARGET, *, only_safe_genres=False, only_safe_decade
     raise "Unsupported Target"
 
 
-def initialize_first_model(target: str = TARGET, input: str = MP3):
+def initialize_first_model(target: str = TARGET, input_shape=INPUT_SHAPE, input: str = MP3):
     '''
     Model architecture and compiling
+    input_shape : INPUT_SHAPE_30S (30 s) ou INPUT_SHAPE_5S (5 s), INPUT_SHAPE par défaut
     '''
 
-    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPT_SHAPE
+    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
 
     model = Sequential([
         Input(shape=input_shape),
@@ -61,9 +59,9 @@ def initialize_first_model(target: str = TARGET, input: str = MP3):
 
     return model
 
-def create_RNN_01(target: str = TARGET, input: str = MP3):
+def create_RNN_01(target: str = TARGET, input_shape=INPUT_SHAPE, input: str = MP3):
 
-    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPT_SHAPE
+    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
 
     # Architecture from https://towardsdatascience.com/recurrent-neural-nets-for-audio-classification-81cb62327990/
     model = Sequential([
@@ -85,9 +83,9 @@ def create_RNN_01(target: str = TARGET, input: str = MP3):
     )
     return model
 
-def build_decade_cnn_01(target: str = TARGET, input: str = MP3):
+def build_decade_cnn_01(target: str = TARGET, input_shape=INPUT_SHAPE, input: str = MP3):
 
-    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPT_SHAPE
+    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
 
     model = Sequential([
         Input(shape=input_shape),
@@ -110,7 +108,7 @@ def build_decade_cnn_01(target: str = TARGET, input: str = MP3):
 
 
 def build_cpu_decade_cnn(target: str = TARGET_GENRE, input: str = MP3):
-    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPT_SHAPE
+    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
 
     inputs = layers.Input(shape=input_shape)
 
