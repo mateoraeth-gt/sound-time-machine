@@ -79,9 +79,9 @@ def train_and_save_model(*,
                 "If you really want to overwrite it, please use force option -f, --force."
             )
 
-        # model = initialize_first_model(target=target, nput_sahpe=INPUT_SHAPE)
+        # model = initialize_first_model(target=target, input_shape=INPUT_SHAPE)
         model = build_decade_cnn_01(target=target, input_shape=INPUT_SHAPE)
-        # model = build_cpu_decade_cnn(target=target, nput_sahpe=INPUT_SHAPEM)
+        # model = build_cpu_decade_cnn(target=target, input_shape=INPUT_SHAPE)
 
     # Train Test Split
     split = TrainTestSplit(strategy="basic",)
