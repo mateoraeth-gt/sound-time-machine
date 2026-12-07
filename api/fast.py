@@ -7,7 +7,7 @@ import json
 from fastapi import FastAPI
 import librosa
 import joblib
-
+import numpy as np
 
 from sound_time_machine.data_preprocessing.preprocessing import features_encoding
 from sound_time_machine.predict.predict import load_data, load_model, predict, predict_dataFrame
@@ -34,12 +34,25 @@ TARGET_GENRES = [
     'Électro/Dance'
     ]
 
-BLOB_NAME = "model/genre/"
+BLOB_NAME = "model/genre/CNN-model.joblib.joblib"
 BUCKET = os.environ.get("BUCKET")
 
 
 # FastAPI instance
 app = FastAPI()
+
+# Load Model from Bucket
+
+local_path = "./model/genre/CNN-model-gcs.joblib"
+
+download_blob(
+    bucket_name=BUCKET,
+    source_blob_name=BLOB_NAME,
+    destination_file_name=str(local_path),
+)
+
+app.state.model = joblib.load(local_path)
+
 
 # Root endpoint
 @app.get("/")
@@ -63,24 +76,7 @@ def predict_api_mp3(path: str):
     music_mel_spec = features_encoding(samples)
     scaled_spec = expand_dims(music_mel_spec, 3)
 
-    model = load_model('baseline_model')
-
-    pred = predict(model=model, data=scaled_spec)
-    dict_res = dict(zip(TARGET_GENRES, pred.flatten().tolist()))
-    dict_res = dict((sorted(dict_res.items(), key=lambda item: item[1], reverse=True)))
-    return dict_res
-
-
-# Predict endpoint from local model & specto
-
-@app.get("/predict_from_specto")
-def predict_api_spec(deezer_id):
-    """Fonction de prediction à partir avec choix de modèle et d'un path mp3"""
-    spec = np.load(f"data/melspec/{deezer_id}.npy")
-    music_mel_spec = features_encoding(spec)
-    scaled_spec = expand_dims(music_mel_spec, 3)
-
-    pred = predict(model=model, data=scaled_spec)
+    pred = predict(model=app.state.model, data=scaled_spec)
     dict_res = dict(zip(TARGET_GENRES, pred.flatten().tolist()))
     dict_res = dict((sorted(dict_res.items(), key=lambda item: item[1], reverse=True)))
     return dict_res
