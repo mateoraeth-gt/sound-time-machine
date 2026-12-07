@@ -4,7 +4,7 @@ import joblib
 import pandas as pd
 import argparse
 
-from sound_time_machine.params import TARGET_GENRES
+from sound_time_machine.params import TARGET_GENRES, TARGET_GENRE
 from sound_time_machine.data_load.local import load_data
 from sound_time_machine.data_preprocessing.preprocessing import (
     features_encoding,
@@ -18,12 +18,17 @@ def predict(model, data):
     predictions = model.predict(data)
     return predictions
 
-def predict_dataFrame(model, data):
+def predict_dataFrame(model, data, target_categories: list = TARGET_GENRES):
     """Make clean DataFrame with probabilities per classes using the loaded model and input scaled data."""
     predictions = predict(model, data)
-    res = pd.DataFrame(predictions, columns=TARGET_GENRES)
+    res = pd.DataFrame(predictions, columns=target_categories)
     res = res.sort_values(by= 0,axis=1, ascending=False)
     return res
+
+def get_top_category(df: pd.DataFrame, target: str = TARGET_GENRE) -> pd.Series:
+  """Retourne une Série contenant le nom de la colonne avec
+  la valeur maximale pour chaque ligne."""
+  return pd.DataFrame(data={target: df.idxmax(axis=1)})
 
 
 if __name__ == "__main__":
