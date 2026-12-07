@@ -35,12 +35,12 @@ def save_reports(model_name: str, target: str):
         input=SPECTROGRAM,
         target=targe_column_name
     )
-    y_pred = predict_dataFrame(model, X_test)
-    y_pred2 = get_top_category(y_pred, target=target)
-
     print(f"target : {target}")
     label_list = TARGET_GENRES if target == "genre" else TARGET_DECADES
-    print(label_list)
+    print(f"label_list {label_list}")
+
+    y_pred = predict_dataFrame(model, X_test, target_categories=label_list)
+    y_pred2 = get_top_category(y_pred, target=targe_column_name)
 
     fig_conf = plot_confusion_matrix(
         y_true, y_pred2, label_list,
