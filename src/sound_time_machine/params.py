@@ -18,6 +18,8 @@ TARGET_GENRES = [
     'Électro/Dance'
     ]
 
+SAFE_GENRES = [genre for genre in TARGET_GENRES if genre not in ['Autre', 'Monde']]
+
 TARGET_GENRE = "genre_deezer"
 TARGET_DECADE = "decade"
 TARGET_YEAR = "year"
