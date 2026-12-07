@@ -13,8 +13,8 @@ DATA_PATH = Path(__file__).resolve().parent.parent.parent / "data"
 
 # Paths to data sub-folders
 DATA_MP3_PATH = DATA_PATH / "mp3"
-MEL_SPEC_PATH = DATA_PATH / "melspec"
-# DATA_MEL_SPEC_PATH = DATA_PATH / "melspec_all"
+# DATA_MEL_SPEC_PATH = DATA_PATH / "melspec"
+DATA_MEL_SPEC_PATH = DATA_PATH / "melspec_all"
 
 TARGET_GENRES = [
     'Autre',
@@ -31,9 +31,10 @@ TARGET_GENRES = [
     'Électro/Dance'
 ]
 
-TARGET_DECADES = [1960, 1970, 1980, 1990, 2000, 2010, 2020]
+TARGET_DECADES = [1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020]
 
 SAFE_GENRES = [genre for genre in TARGET_GENRES if genre not in ['Autre', 'Monde']]
+SAFE_DECADES = [decade for decade in TARGET_DECADES if decade not in [1930, 1940, 1950]]
 
 TARGET_GENRE = "genre_deezer"
 TARGET_DECADE = "decade"
