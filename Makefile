@@ -12,7 +12,7 @@ train-genre:
 		--save \
 		--epochs 1 \
 		--size 20 \
-		--target genre \
+		--target genre_deezer \
 		--model_name CNN-model
 
 train-decade:
@@ -24,9 +24,18 @@ train-decade:
 		--target decade \
 		--model_name CNN-model
 
+	train-decade-cnn:
+	cd src && uv run python sound_time_machine/model_training/orchestrator.py \
+		--batch_size 64 \
+		--save \
+		--epochs 1 \
+		--size 20 \
+		--target decade \
+		--model_name CNN_02_model
+
 reports-genre:
 	cd src && uv run python sound_time_machine/model_evaluate/reports.py \
-			--target genre \
+			--target genre_deezer \
 			--model_name model_baseline_model
 
 reports-decade:

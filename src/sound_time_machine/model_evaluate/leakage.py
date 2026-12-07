@@ -49,8 +49,8 @@ def evaluate_leakage_artists(
     X_train_encoded = features_encoding(X_train)
     X_test_encoded = features_encoding(X_test)
 
-    y_train_encoded = target_encoding(y_train)
-    y_test_encoded = target_encoding(y_test)
+    y_train_encoded = target_encoding(y_train, target=target)
+    y_test_encoded = target_encoding(y_test, target=target)
 
     # NB expanding_dims_for_model a mettre dans model/feature_encoding
     X_train_encoded, X_test_encoded = expanding_dims_for_model(X_train_encoded, X_test_encoded)

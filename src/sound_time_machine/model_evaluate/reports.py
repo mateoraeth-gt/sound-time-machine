@@ -62,7 +62,7 @@ def save_reports(model_name: str, target: str):
 
 def get_test_ids_of_a_model(model_name: str, target: str, strategy=BASIC):
     """"Load test ids"""
-    test_ids_file_path = f'../model/{target}/{model_name}_test_ids.joblib'
+    test_ids_file_path = f'{MODEL_PATH}/{target}/{model_name}_test_ids.joblib'
     test_ids = joblib.load(test_ids_file_path)
     return test_ids
 

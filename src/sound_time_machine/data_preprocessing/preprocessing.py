@@ -104,7 +104,8 @@ def manage_signals_file_sizes(
             new_X.append(signal)
         else:
             if y_bis is not None:
-                print(f"Delete deezer_id: {y_bis.iloc[idx][DEEZER_ID]}, at idx: {idx}: ")
+                deezer_id_dropped = y_bis.loc[idx, DEEZER_ID]
+                print(f"Delete deezer_id: {deezer_id_dropped}, at idx: {idx}.")
                 y_bis = y_bis.drop([idx])
 
     if y is not None:
@@ -149,21 +150,35 @@ def fill_signal_with(
 
 # Encoding Features & Targets
 
-def features_encoding(X:list):
+def features_encoding(X: list):
     '''
     Allow to encode the samples numpy array into a normalized and ready-to-use numpy array
     '''
+    if len(X) == 0:
+        return X
+
     X_fourier = (np.array([signal_to_mel_spectrogram(x) for x in X]))
     X_fourier_scaled = X_fourier/X_fourier.min()
     return X_fourier_scaled
 
-def target_encoding(y=pd.DataFrame, target_column='genre_deezer'):
+def get_categories(target: str, filter_safe: bool = False):
+    if filter_safe:
+        return SAFE_GENRES if target == TARGET_GENRE else TARGET_GENRES
+    else:
+        return TARGET_GENRES if target == TARGET_GENRE else TARGET_DECADES
+
+
+def target_encoding(y=pd.DataFrame, *, target=TARGET_GENRE, filter_safe = False):
     '''
     Categorical encoding for targets
     '''
+    target_column = "genre_deezer" if target == TARGET_GENRE else target
+    target_categories = get_categories(target=target, filter_safe=filter_safe)
+
     encoder = LabelEncoder()
-    encoder.fit(TARGET_GENRES)
-    y_encoded = to_categorical(encoder.transform(y[target_column]), num_classes=len(TARGET_GENRES))
+
+    encoder.fit(target_categories)
+    y_encoded = to_categorical(encoder.transform(y[target_column]), num_classes=len(target_categories))
 
     return y_encoded
 
@@ -173,18 +188,24 @@ def expanding_dims_for_model(X_train, X_test):
     X_test_scaled = expand_dims(X_test, 3)
     return X_train_scaled, X_test_scaled
 
-def sample_target(ids, target=TARGET):
+def sample_target(ids, target: str = TARGET):
     metadata_df = pd.read_csv(METADATA)
     mask = metadata_df[DEEZER_ID].isin(ids)
     return metadata_df[mask][[DEEZER_ID, target]]
 
-def feature_target_from(ids, from_local=False):
+def feature_target_from(ids, from_local=False, target: str = TARGET, input: str = SPECTROGRAM):
     if from_local:
-        X = lc.load_ids(ids)
+        X, y = lc.load_data_from_ids(ids, target=target, input=input)
     else:
         ids, X = lb.load_mp3s_from_bucket(ids=ids)
-    y = sample_target(ids=ids)
-    X, y = manage_signals_file_sizes(X, y=y)
-    X = expand_dims(features_encoding(X),3)
-    y = target_encoding(y)
+        y = sample_target(ids=ids, target=target)
+
+    if input == MP3:
+        X, y = manage_signals_file_sizes(X, y=y)
+
+    X = features_encoding(X)
+
+    X = expand_dims(X, 3)
+
+    y = target_encoding(y, target=target)
     return X, y

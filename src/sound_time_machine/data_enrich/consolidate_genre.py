@@ -9,6 +9,6 @@ def consolidate_line(line):
     return line['genre_deezer']
 
 def consolidate_genre(data='metadata.csv'):
-    df = pd.read_csv(f'../data/{data}')
+    df = pd.read_csv(f'{DATA_PATH}/{data}')
     df['genre_consolidated'] = df.apply(consolidate_line, axis=1)
     return df
