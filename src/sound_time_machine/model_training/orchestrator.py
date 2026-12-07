@@ -12,16 +12,20 @@ from sound_time_machine.model_training.model import model_fit
 from sound_time_machine.model_training.registery import(
     load_model,
     save_model,
+    save_ids_set,
     model_exists,
 )
-from sound_time_machine.model_creation.creation import initialize_first_model
-from sound_time_machine.model_creation.creation import initialize_first_model
+from sound_time_machine.model_creation.creation import (
+    initialize_first_model,
+    build_decade_cnn_01,
+    build_cpu_decade_cnn,
+)
 from sound_time_machine.model_training.train_test_split import TrainTestSplit
 from sound_time_machine.params import *
 
 
 def get_metadata():
-    return pd.read_csv('../data/metadata.csv')
+    return pd.read_csv(f'{DATA_PATH}/metadata.csv')
 
 
 def train_and_save_model(*,
@@ -75,10 +79,12 @@ def train_and_save_model(*,
                 "If you really want to overwrite it, please use force option -f, --force."
             )
 
-        model = initialize_first_model(target)
+        # model = initialize_first_model(target=target, input=SPECTROGRAM)
+        model = build_decade_cnn_01(target=target, input=SPECTROGRAM)
+        # model = build_cpu_decade_cnn(target=target, input=SPECTROGRAM)
 
     # Train Test Split
-    split = TrainTestSplit(strategy="basic", ids=valid_ids)
+    split = TrainTestSplit(strategy="basic",)
     train_ids, test_ids = split.split_ids(ids=valid_ids)
 
     # Train Model
@@ -90,18 +96,19 @@ def train_and_save_model(*,
                 save_model(model, model_name, target)
 
         # select the batch
-        ids = dtf_metadata[DEEZER_ID][i*8:(i+1)*8]
+        ids = dtf_metadata[DEEZER_ID][i * batch_size: (i+1) * batch_size]
 
         # pre-process data
-        X, y = feature_target_from(ids)
+        X, y = feature_target_from(ids, from_local=True, target=target, input=SPECTROGRAM)
 
-        # train
-        model_fit(model, X, y)
+        if len(X) != 0:
+            # train
+            model_fit(model, X, y)
 
     # Save model
     if save:
         save_model(model, model_name, target)
-        joblib.dump(test_ids, f'{target}/{model_name}_test_ids.joblib')
+        save_ids_set(test_ids, name=test_ids, model_name=model_name, target=target)
 
 
 if __name__ == "__main__":
@@ -117,7 +124,7 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "-ue", "--use_existing",
-        help="Bool to use existing model, imply to havea model path given",
+        help="Bool to use existing model, imply to have a model path given",
         type=bool, action=argparse.BooleanOptionalAction, default=False
     )
     parser.add_argument(
@@ -138,5 +145,14 @@ if __name__ == "__main__":
     args_dict = {k: v for k, v in vars(args).items() if v is not None}
 
     # Launch execution
+    # args_dict = {
+    #     'epochs': 1,
+    #     'batch_size': 64,
+    #     'model_name': 'cnn_model_aline',
+    #     'target': 'decade',
+    #     'use_existing': False,
+    #     'save': True,
+    #     'force': True
+    # }
     print(args_dict)
     print(train_and_save_model(**args_dict))

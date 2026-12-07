@@ -48,7 +48,7 @@ BUCKET = os.environ.get("BUCKET")
 
 # Targets
 
-METADATA = "../data/metadata.csv"
+METADATA = f"{DATA_PATH}/metadata.csv"
 MISSING_IDS = [
     '4298192',
     '61405980',
@@ -65,6 +65,7 @@ MISSING_IDS = [
 
 # Inputs
 ## MP3
+MP3 = "mp3"
 SPECTROGRAM = 'spectrogram'
 
 DEFAULT_SAMPLING_RATE = 22050

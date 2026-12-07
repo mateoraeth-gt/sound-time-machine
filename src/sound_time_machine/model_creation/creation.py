@@ -1,33 +1,48 @@
 from keras import Sequential, Input, layers
 from keras.layers import Conv2D, MaxPool2D, Flatten, Dense, LSTM, Dropout
 
+import tensorflow as tf
+from keras import layers, models
+
 from sound_time_machine.params import *
 
 # Baseline model
 
-INPUT_SHAPE = (128, 1292, 1)
+MP3_INPUT_SHAPE = (128, 1292, 1)
+SPECTROGRAM_INPT_SHAPE = (128, 128, 3)
 
 
-def last_layer(target=TARGET, *, only_safe_genres=False):
+
+def last_layer(target: str = TARGET, *, only_safe_genres=False, only_safe_decades=False):
+    """Last Layer is e Dense layer with correct final dimension
+    It depends on the target and also on if we use safe target or not."""
     if target == TARGET_GENRE:
         if only_safe_genres:
-            return Dense(10, activation='softmax')
+            return Dense(len(SAFE_GENRES), activation='softmax')
         else:
-            return Dense(12, activation='softmax')
+            return Dense(len(TARGET_GENRES), activation='softmax')
+
     elif target == TARGET_DECADE:
-        return Dense(10, activation='softmax')
+        if only_safe_decades:
+            return Dense(len(SAFE_DECADES), activation='softmax')
+        else:
+            return Dense(len(TARGET_DECADES), activation='softmax')
+
     elif target == TARGET_YEAR:
         return Dense(1, activation='relu')
+
     raise "Unsupported Target"
 
-def initialize_first_model(target=TARGET):
 
+def initialize_first_model(target: str = TARGET, input: str = MP3):
     '''
     Model architecture and compiling
     '''
 
+    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPT_SHAPE
+
     model = Sequential([
-        Input(shape=INPUT_SHAPE),
+        Input(shape=input_shape),
         Conv2D(8, (4,4), activation='relu', padding='same'),
         MaxPool2D(pool_size=(2,2)),
         Conv2D(16, (3,3), activation='relu'),
@@ -46,11 +61,13 @@ def initialize_first_model(target=TARGET):
 
     return model
 
-def create_RNN_01(target=TARGET):
+def create_RNN_01(target: str = TARGET, input: str = MP3):
+
+    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPT_SHAPE
 
     # Architecture from https://towardsdatascience.com/recurrent-neural-nets-for-audio-classification-81cb62327990/
     model = Sequential([
-        LSTM(128,input_shape=INPUT_SHAPE[:-1]),
+        LSTM(128,input_shape=input_shape[:-1]),
         Dropout(0.2),
         Dense(128, activation='relu'),
         Dense(64, activation='relu'),
@@ -66,5 +83,60 @@ def create_RNN_01(target=TARGET):
         optimizer='adam',
         metrics=['accuracy']
     )
+    return model
 
+def build_decade_cnn_01(target: str = TARGET, input: str = MP3):
+
+    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPT_SHAPE
+
+    model = Sequential([
+        Input(shape=input_shape),
+        Conv2D(8, (4,4), activation='relu', padding='same'),
+        MaxPool2D(pool_size=(2,2)),
+        Conv2D(16, (3,3), activation='relu'),
+        MaxPool2D(pool_size=(2,2)),
+        Flatten(),
+        Dense(10, activation='relu'),
+        last_layer(target)
+    ]
+    )
+
+    model.compile(
+        loss='categorical_crossentropy',
+        optimizer='adam',
+        metrics=['accuracy']
+    )
+    return model
+
+
+def build_cpu_decade_cnn(target: str = TARGET_GENRE, input: str = MP3):
+    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPT_SHAPE
+
+    inputs = layers.Input(shape=input_shape)
+
+    # Initial standard conv to capture raw frequency/time edges
+    x = layers.Conv2D(32, (3, 3), strides=(2, 2), padding='same', use_bias=False)(inputs)
+    x = layers.BatchNormalization()(x)
+    x = layers.ReLU()(x)
+
+    # Fast Separable Conv Blocks (MobileNet-style)
+    for filters in (64, 128, 256):
+        x = layers.SeparableConv2D(filters, (3, 3), padding='same', use_bias=False)(x)
+        x = layers.BatchNormalization()(x)
+        x = layers.ReLU()(x)
+        x = layers.MaxPooling2D((2, 2))(x)
+        x = layers.Dropout(0.2)(x)
+
+    # Lightweight classification head
+    x = layers.GlobalAveragePooling2D()(x)
+    x = layers.Dense(128, activation='relu')(x)
+    x = layers.Dropout(0.3)(x)
+    outputs = last_layer(target)(x)
+
+    model = models.Model(inputs, outputs)
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(learning_rate=1e-3),
+        loss='sparse_categorical_crossentropy',
+        metrics=['accuracy']
+    )
     return model

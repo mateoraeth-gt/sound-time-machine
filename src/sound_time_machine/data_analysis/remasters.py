@@ -1,7 +1,8 @@
 import re
 import pandas as pd
+from sound_time_machine.params import DATA_PATH
 
-df = pd.read_csv("../data/metadata.csv")
+df = pd.read_csv(f"{DATA_PATH}/metadata.csv")
 
 # Motifs (la casse est ignorée avec flags=re.I)
 REMASTER  = r"re-?master"                                   # remaster, remastered, re-master...
