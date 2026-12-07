@@ -89,19 +89,17 @@ def load_mp3_from_ids(
 ):
     res = []
     max_duration = max_seconds * sampling_rate
-    print(ids)
-
     for id in ids:
-        input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
-        my_duration = librosa.get_duration(path=input_path) * sampling_rate
+            input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
+            duration = librosa.get_duration(path=input_path) * sampling_rate
 
-        res += [
-            librosa.load(
-                input_path,
-                    sr=sampling_rate,
-                    duration=max_duration if my_duration > max_duration else None
-                    )[0]
-                ]
+            res += [
+                librosa.load(
+                    input_path,
+                        sr=sampling_rate,
+                        duration=max_duration if duration > max_duration else None
+                        )[0]
+                    ]
     return res
 
 
@@ -130,8 +128,7 @@ def load_mp3s(
     max_seconds: int = MAX_DURATION
 ) -> np.ndarray:
 
-    return load_mp3_from_ids(LOCAL_IDS[start:start+size], max_seconds=max_seconds,sampling_rate=sampling_rate)
-    
+    return load_mp3_from_ids(LOCAL_IDS[start:start+size], sampling_rate, max_seconds)
 
 
 def get_mp3s_file_path(
