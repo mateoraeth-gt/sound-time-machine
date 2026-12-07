@@ -91,7 +91,7 @@ def load_mp3_from_ids(
     max_duration = max_seconds * sampling_rate
     for id in ids:
             input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
-            duration = librosa.get_duration(path=input_path)
+            duration = librosa.get_duration(path=input_path) * sampling_rate
 
             res += [
                 librosa.load(
