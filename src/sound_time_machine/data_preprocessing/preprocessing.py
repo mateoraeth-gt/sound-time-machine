@@ -161,14 +161,22 @@ def features_encoding(X: list):
     X_fourier_scaled = X_fourier/X_fourier.min()
     return X_fourier_scaled
 
-def target_encoding(y=pd.DataFrame, target: str = TARGET_GENRE):
+def get_categories(target: str, filter_safe: bool = False):
+    if filter_safe:
+        return SAFE_GENRES if target == TARGET_GENRE else TARGET_GENRES
+    else:
+        return TARGET_GENRES if target == TARGET_GENRE else TARGET_DECADES
+
+
+def target_encoding(y=pd.DataFrame, *, target=TARGET_GENRE, filter_safe = False):
     '''
     Categorical encoding for targets
     '''
     target_column = "genre_deezer" if target == TARGET_GENRE else target
-    target_categories = TARGET_GENRES if target == TARGET_GENRE else TARGET_DECADES
+    target_categories = get_categories(target=target, filter_safe=filter_safe)
 
     encoder = LabelEncoder()
+
     encoder.fit(target_categories)
     y_encoded = to_categorical(encoder.transform(y[target_column]), num_classes=len(target_categories))
 
@@ -197,8 +205,7 @@ def feature_target_from(ids, from_local=False, target: str = TARGET, input: str 
 
     X = features_encoding(X)
 
-    if input == MP3:
-        X = expand_dims(X, 3)
+    X = expand_dims(X, 3)
 
     y = target_encoding(y, target=target)
     return X, y

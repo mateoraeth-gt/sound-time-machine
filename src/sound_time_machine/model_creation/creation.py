@@ -3,6 +3,7 @@ from keras.layers import Conv2D, MaxPool2D, Flatten, Dense, LSTM, Dropout
 
 import tensorflow as tf
 from keras import layers, models
+from sound_time_machine.data_preprocessing.preprocessing import get_categories
 
 from sound_time_machine.params import *
 
@@ -10,20 +11,14 @@ from sound_time_machine.params import *
 # INPUT_SHAPE, INPUT_SHAPE_30S et INPUT_SHAPE_5S, MP3_INPUT_SHAPE, SPECTROGRAM_INPUT_SHAPE sont dans params.py
 
 
-def last_layer(target: str = TARGET, *, only_safe_genres=False, only_safe_decades=False):
+def last_layer(target: str = TARGET, *, only_safe: bool = False):
     """Last Layer is e Dense layer with correct final dimension
     It depends on the target and also on if we use safe target or not."""
-    if target == TARGET_GENRE:
-        if only_safe_genres:
-            return Dense(len(SAFE_GENRES), activation='softmax')
-        else:
-            return Dense(len(TARGET_GENRES), activation='softmax')
 
-    elif target == TARGET_DECADE:
-        if only_safe_decades:
-            return Dense(len(SAFE_DECADES), activation='softmax')
-        else:
-            return Dense(len(TARGET_DECADES), activation='softmax')
+    target_categories = get_categories(target=target, filter_safe=only_safe)
+
+    if target in [TARGET_GENRE, TARGET_DECADE]:
+       return Dense(len(target_categories), activation='softmax')
 
     elif target == TARGET_YEAR:
         return Dense(1, activation='relu')
@@ -37,7 +32,7 @@ def initialize_first_model(target: str = TARGET, input_shape=INPUT_SHAPE, input:
     input_shape : INPUT_SHAPE_30S (30 s) ou INPUT_SHAPE_5S (5 s), INPUT_SHAPE par défaut
     '''
 
-    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
+    # input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
 
     model = Sequential([
         Input(shape=input_shape),
@@ -59,9 +54,9 @@ def initialize_first_model(target: str = TARGET, input_shape=INPUT_SHAPE, input:
 
     return model
 
-def create_RNN_01(target: str = TARGET, input_shape=INPUT_SHAPE, input: str = MP3):
+def create_RNN_01(*, target: str = TARGET,  only_safe=False, input_shape=INPUT_SHAPE, input: str = MP3):
 
-    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
+    # input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
 
     # Architecture from https://towardsdatascience.com/recurrent-neural-nets-for-audio-classification-81cb62327990/
     model = Sequential([
@@ -73,7 +68,7 @@ def create_RNN_01(target: str = TARGET, input_shape=INPUT_SHAPE, input: str = MP
         Dense(48, activation='relu'),
         Dropout(0.4),
         Dense(24, activation='softmax'),
-        last_layer(target)
+        last_layer(target, only_safe=only_safe)
         ])
 
     model.compile(
@@ -85,7 +80,7 @@ def create_RNN_01(target: str = TARGET, input_shape=INPUT_SHAPE, input: str = MP
 
 def build_decade_cnn_01(target: str = TARGET, input_shape=INPUT_SHAPE, input: str = MP3):
 
-    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
+    # input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
 
     model = Sequential([
         Input(shape=input_shape),
@@ -107,8 +102,8 @@ def build_decade_cnn_01(target: str = TARGET, input_shape=INPUT_SHAPE, input: st
     return model
 
 
-def build_cpu_decade_cnn(target: str = TARGET_GENRE, input: str = MP3):
-    input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
+def build_cpu_decade_cnn(target: str = TARGET_GENRE, input_shape=INPUT_SHAPE, input: str = MP3):
+    # input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
 
     inputs = layers.Input(shape=input_shape)
 
