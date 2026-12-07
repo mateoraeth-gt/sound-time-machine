@@ -15,7 +15,7 @@ MODEL_LOCATION = os.environ.get("MODEL_LOCATION")
 
 
 def get_absolute_model_path(model_name: str, model_folder: str = "genre"):
-    return "../" + get_full_model_path(model_name, model_folder)
+    return "./" + get_full_model_path(model_name, model_folder)
 
 
 def get_full_model_path(model_name: str, model_folder: str = "genre"):
