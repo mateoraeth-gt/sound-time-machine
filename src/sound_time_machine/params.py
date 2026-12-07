@@ -33,6 +33,8 @@ TARGET_GENRES = [
 
 TARGET_DECADES = [1960, 1970, 1980, 1990, 2000, 2010, 2020]
 
+SAFE_GENRES = [genre for genre in TARGET_GENRES if genre not in ['Autre', 'Monde']]
+
 TARGET_GENRE = "genre_deezer"
 TARGET_DECADE = "decade"
 TARGET_YEAR = "year"

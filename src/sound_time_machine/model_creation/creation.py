@@ -8,9 +8,12 @@ from sound_time_machine.params import *
 INPUT_SHAPE = (128, 1292, 1)
 
 
-def last_layer(target=TARGET):
+def last_layer(target=TARGET, *, only_safe_genres=False):
     if target == TARGET_GENRE:
-        return Dense(12, activation='softmax')
+        if only_safe_genres:
+            return Dense(10, activation='softmax')
+        else:
+            return Dense(12, activation='softmax')
     elif target == TARGET_DECADE:
         return Dense(10, activation='softmax')
     elif target == TARGET_YEAR:
