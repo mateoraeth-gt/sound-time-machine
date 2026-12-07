@@ -14,29 +14,7 @@ from sound_time_machine.predict.predict import load_data, load_model, predict, p
 from keras.ops import expand_dims
 from sound_time_machine.model_training.registery import get_absolute_model_path, get_full_model_path, download_blob
 
-
-# Params
-
-MODEL_PATH = 'model/baseline_model.joblib'
-
-TARGET_GENRES = [
-    'Autre',
-    'Chanson/Variété',
-    'Folk/Country',
-    'Jazz/Blues',
-    'Latin',
-    'Monde',
-    'Pop',
-    'R&B/Soul',
-    'Rap',
-    'Reggae',
-    'Rock',
-    'Électro/Dance'
-    ]
-
-BLOB_NAME = "model/genre/CNN-model.joblib.joblib"
-BUCKET = os.environ.get("BUCKET")
-
+from sound_time_machine.params import TARGET_GENRES, MODEL_PATH, BUCKET
 
 # FastAPI instance
 app = FastAPI()
