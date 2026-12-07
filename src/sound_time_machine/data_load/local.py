@@ -89,7 +89,6 @@ def load_mp3_from_ids(
 ):
     res = []
     max_duration = max_seconds * sampling_rate
-    print(ids)
 
     for id in ids:
         input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
@@ -131,7 +130,7 @@ def load_mp3s(
 ) -> np.ndarray:
 
     return load_mp3_from_ids(LOCAL_IDS[start:start+size], max_seconds=max_seconds,sampling_rate=sampling_rate)
-    
+
 
 
 def get_mp3s_file_path(
