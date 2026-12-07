@@ -128,7 +128,7 @@ def load_mp3s(
     max_seconds: int = MAX_DURATION
 ) -> np.ndarray:
 
-    return load_ids(LOCAL_IDS[start:start+size], sampling_rate, max_seconds)
+    return load_mp3_from_ids(LOCAL_IDS[start:start+size], sampling_rate, max_seconds)
 
 
 def get_mp3s_file_path(
