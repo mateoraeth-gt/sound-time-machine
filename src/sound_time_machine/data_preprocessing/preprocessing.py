@@ -157,13 +157,14 @@ def features_encoding(X:list):
     X_fourier_scaled = X_fourier/X_fourier.min()
     return X_fourier_scaled
 
-def target_encoding(y=pd.DataFrame, target_column='genre_deezer'):
+def target_encoding(y=pd.DataFrame, *, target_column=TARGET_GENRE, filter_safe_genre = False):
     '''
     Categorical encoding for targets
     '''
     encoder = LabelEncoder()
-    encoder.fit(TARGET_GENRES)
-    y_encoded = to_categorical(encoder.transform(y[target_column]), num_classes=len(TARGET_GENRES))
+    targets = SAFE_GENRES if filter_safe_genre else TARGET_GENRES
+    encoder.fit(targets)
+    y_encoded = to_categorical(encoder.transform(y[target_column]), num_classes=len(targets))
 
     return y_encoded
 

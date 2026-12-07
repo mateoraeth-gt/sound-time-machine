@@ -46,7 +46,7 @@ def initialize_first_model(target=TARGET, input_shape=INPUT_SHAPE):
 
     return model
 
-def create_RNN_01(target=TARGET, input_shape=INPUT_SHAPE):
+def create_RNN_01(*, target=TARGET,  only_safe_genres=False, input_shape=INPUT_SHAPE):
 
     # Architecture from https://towardsdatascience.com/recurrent-neural-nets-for-audio-classification-81cb62327990/
     model = Sequential([
@@ -58,7 +58,7 @@ def create_RNN_01(target=TARGET, input_shape=INPUT_SHAPE):
         Dense(48, activation='relu'),
         Dropout(0.4),
         Dense(24, activation='softmax'),
-        last_layer(target)
+        last_layer(target, only_safe_genres=only_safe_genres)
         ])
 
     model.compile(
