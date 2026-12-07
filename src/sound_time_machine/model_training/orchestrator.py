@@ -79,9 +79,9 @@ def train_and_save_model(*,
                 "If you really want to overwrite it, please use force option -f, --force."
             )
 
-        # model = initialize_first_model(target=target, input=SPECTROGRAM)
-        model = build_decade_cnn_01(target=target, input=SPECTROGRAM)
-        # model = build_cpu_decade_cnn(target=target, input=SPECTROGRAM)
+        # model = initialize_first_model(target=target, nput_sahpe=INPUT_SHAPE)
+        model = build_decade_cnn_01(target=target, input_shape=INPUT_SHAPE)
+        # model = build_cpu_decade_cnn(target=target, nput_sahpe=INPUT_SHAPEM)
 
     # Train Test Split
     split = TrainTestSplit(strategy="basic",)
@@ -112,47 +112,47 @@ def train_and_save_model(*,
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    # parser = argparse.ArgumentParser()
 
-    # Optional arguments:
-    parser.add_argument("-e", "--epochs", help="nb of epochs for evaluation", type=int)
-    parser.add_argument("-b", "--batch_size", help="batch_size for evaluation", type=int)
-    parser.add_argument("-s", "--size", help="Nb of mp3 for evaluation", type=int)
+    # # Optional arguments:
+    # parser.add_argument("-e", "--epochs", help="nb of epochs for evaluation", type=int)
+    # parser.add_argument("-b", "--batch_size", help="batch_size for evaluation", type=int)
+    # parser.add_argument("-s", "--size", help="Nb of mp3 for evaluation", type=int)
 
-    parser.add_argument("-mn", "--model_name", help="Name of the model", type=str)
-    parser.add_argument("-mt", "--target", help="Target type [genre/decade] also used as folder of the model", type=str)
+    # parser.add_argument("-mn", "--model_name", help="Name of the model", type=str)
+    # parser.add_argument("-mt", "--target", help="Target type [genre/decade] also used as folder of the model", type=str)
 
-    parser.add_argument(
-        "-ue", "--use_existing",
-        help="Bool to use existing model, imply to have a model path given",
-        type=bool, action=argparse.BooleanOptionalAction, default=False
-    )
-    parser.add_argument(
-        "-sm", "--save",
-        help="Bool to save or not the model",
-        type=bool, action=argparse.BooleanOptionalAction, default=False
-    )
-    parser.add_argument(
-        "-f", "--force",
-        help="Force to overwrite the model when saving it.",
-        type=bool, action=argparse.BooleanOptionalAction, default=False
-    )
+    # parser.add_argument(
+    #     "-ue", "--use_existing",
+    #     help="Bool to use existing model, imply to have a model path given",
+    #     type=bool, action=argparse.BooleanOptionalAction, default=False
+    # )
+    # parser.add_argument(
+    #     "-sm", "--save",
+    #     help="Bool to save or not the model",
+    #     type=bool, action=argparse.BooleanOptionalAction, default=False
+    # )
+    # parser.add_argument(
+    #     "-f", "--force",
+    #     help="Force to overwrite the model when saving it.",
+    #     type=bool, action=argparse.BooleanOptionalAction, default=False
+    # )
 
-    # Parse arguments received
-    args = parser.parse_args()
+    # # Parse arguments received
+    # args = parser.parse_args()
 
-    # Delete None args received
-    args_dict = {k: v for k, v in vars(args).items() if v is not None}
+    # # Delete None args received
+    # args_dict = {k: v for k, v in vars(args).items() if v is not None}
 
     # Launch execution
-    # args_dict = {
-    #     'epochs': 1,
-    #     'batch_size': 64,
-    #     'model_name': 'cnn_model_aline',
-    #     'target': 'decade',
-    #     'use_existing': False,
-    #     'save': True,
-    #     'force': True
-    # }
+    args_dict = {
+        'epochs': 1,
+        'batch_size': 64,
+        'model_name': 'cnn_model_aline',
+        'target': 'decade',
+        'use_existing': False,
+        'save': True,
+        'force': True
+    }
     print(args_dict)
     print(train_and_save_model(**args_dict))

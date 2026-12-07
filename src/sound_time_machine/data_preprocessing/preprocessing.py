@@ -150,15 +150,19 @@ def fill_signal_with(
 
 # Encoding Features & Targets
 
-def features_encoding(X: list):
+def features_encoding(X: list, input: str = SPECTROGRAM):
     '''
     Allow to encode the samples numpy array into a normalized and ready-to-use numpy array
     '''
     if len(X) == 0:
         return X
 
-    X_fourier = (np.array([signal_to_mel_spectrogram(x) for x in X]))
-    X_fourier_scaled = X_fourier/X_fourier.min()
+    if input == "MP3":
+        # First we build the spectograms
+        X_fourier = (np.array([signal_to_mel_spectrogram(x) for x in X]))
+    else:
+        X_fourier = X
+    X_fourier_scaled = X_fourier / X_fourier.min()
     return X_fourier_scaled
 
 def get_categories(target: str, filter_safe: bool = False):
@@ -203,7 +207,7 @@ def feature_target_from(ids, from_local=False, target: str = TARGET, input: str 
     if input == MP3:
         X, y = manage_signals_file_sizes(X, y=y)
 
-    X = features_encoding(X)
+    X = features_encoding(X, input=input)
 
     X = expand_dims(X, 3)
 
