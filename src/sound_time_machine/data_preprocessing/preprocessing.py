@@ -197,19 +197,25 @@ def sample_target(ids, target: str = TARGET):
     mask = metadata_df[DEEZER_ID].isin(ids)
     return metadata_df[mask][[DEEZER_ID, target]]
 
-def feature_target_from(ids, from_local=False, target: str = TARGET, input: str = SPECTROGRAM):
+def feature_target_from(ids, from_local=False, target: str = TARGET, input: str = SPECTROGRAM, on_5s: bool = False):
     if from_local:
         X, y = lc.load_data_from_ids(ids, target=target, input=input)
     else:
         ids, X = lb.load_mp3s_from_bucket(ids=ids)
         y = sample_target(ids=ids, target=target)
 
+    if on_5s:
+        y = np.array([y[i] for i in range(len(y)) for _ in range(6)])
+
     if input == MP3:
         X, y = manage_signals_file_sizes(X, y=y)
 
-    X = features_encoding(X, input=input)
+    X2 = features_encoding(X, input=input)
 
-    X = expand_dims(X, 3)
+    try:
+        X2 = expand_dims(X2, 3)
+    except Exception as exc:
+        print("stop")
 
     y = target_encoding(y, target=target)
-    return X, y
+    return X2, y

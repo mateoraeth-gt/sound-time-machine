@@ -14,7 +14,7 @@ DATA_PATH = Path(__file__).resolve().parent.parent.parent / "data"
 # Paths to data sub-folders
 DATA_MP3_PATH = DATA_PATH / "mp3"
 # DATA_MEL_SPEC_PATH = DATA_PATH / "melspec"
-DATA_MEL_SPEC_PATH = DATA_PATH / "melspec_all"
+DATA_MEL_SPEC_PATH = DATA_PATH / "melspec_5s"
 
 TARGET_GENRES = [
     'Autre',
@@ -79,7 +79,7 @@ N_FFT = 2048
 INPUT_SHAPE_30S = (128, 1292, 1)    # morceau entier, 30 s (data/melspec)
 INPUT_SHAPE_5S = (128, 216, 1)      # extrait de 5 s (data/melspec_5s)
 
-INPUT_SHAPE = INPUT_SHAPE_30S       # celle utilisée par défaut
+INPUT_SHAPE = INPUT_SHAPE_5S       # celle utilisée par défaut
 
 # Training
 AUTOTUNE = AUTOTUNE
