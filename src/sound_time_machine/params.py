@@ -48,7 +48,7 @@ BUCKET = os.environ.get("BUCKET")
 
 # Targets
 
-METADATA = "../data/metadata.csv"
+METADATA = f"{DATA_PATH}/metadata.csv"
 MISSING_IDS = [
     '4298192',
     '61405980',
@@ -65,6 +65,7 @@ MISSING_IDS = [
 
 # Inputs
 ## MP3
+MP3 = "mp3"
 SPECTROGRAM = 'spectrogram'
 
 DEFAULT_SAMPLING_RATE = 22050
@@ -78,6 +79,8 @@ N_FFT = 2048
 INPUT_SHAPE_30S = (128, 1292, 1)    # morceau entier, 30 s (data/melspec)
 INPUT_SHAPE_5S = (128, 216, 1)      # extrait de 5 s (data/melspec_5s)
 INPUT_SHAPE = INPUT_SHAPE_30S       # celle utilisée par défaut
+MP3_INPUT_SHAPE = (128, 1292, 1)
+SPECTROGRAM_INPUT_SHAPE = (128, 128, 3)
 
 # Training
 AUTOTUNE = AUTOTUNE

@@ -10,6 +10,7 @@ import numpy as np
 from sound_time_machine.data_load.cloud import get_bucket, list_mp3_ids, load_mp3
 from sound_time_machine.params import BATCH_SIZE, DEFAULT_SAMPLING_RATE, HOP_LENGTH, N_FFT
 from sound_time_machine.data_preprocessing.preprocessing import signal_to_mel_spectrogram
+from sound_time_machine.params import DATA_PATH
 
 N_BATCHES = 3           # 3*8 = 24 morceaux (2737 batches au total)
 
@@ -17,7 +18,7 @@ MAX_SECONDS = 30
 MIN_SECONDS = 25
 FILL_SIGNAL_VALUE = 0          # mettre du silence pour aller jusqu'à 30s
 
-MELSPEC_DIR = Path("../data/melspec")
+MELSPEC_DIR = Path(f"{DATA_PATH}/melspec")
 
 
 def prepare_signal(signal):

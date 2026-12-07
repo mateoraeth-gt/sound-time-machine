@@ -2,10 +2,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+from sound_time_machine.params import DATA_PATH
 
-data_prefix = '../data'
-
-metadata_df = pd.read_csv(f"{data_prefix}/metadata.csv")
+metadata_df = pd.read_csv(f"{DATA_PATH}/metadata.csv")
 
 GENRE = 'genre_deezer'
 DECADE = 'decade'
