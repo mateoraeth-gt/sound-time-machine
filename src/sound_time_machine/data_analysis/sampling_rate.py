@@ -15,20 +15,22 @@ START = 0
 MAX_SECS = 30
 
 
-def analyze_frequency(from_local_data: bool = True):
+def analyze_frequency(from_local_data: bool = True, on_5s: bool=False):
     # 1. Récupération des fréquences pour tous tes fichiers
     if from_local_data:
         X = load_mp3s(
             size=EXPERIMENT_FILES_NB,
             start=START,
             sampling_rate=EXPERIMENT_SR,
-            max_seconds=MAX_SECS
+            max_seconds=MAX_SECS,
+            on_5s=on_5s
         )
     else:
         X = load_mp3s_from_bucket(
             size=EXPERIMENT_FILES_NB,
             start=START,
-            sampling_rate=EXPERIMENT_SR
+            sampling_rate=EXPERIMENT_SR,
+            on_5s=on_5s
         )
 
     max_freqs = [get_cutoff_frequency(x, sampling_rate=EXPERIMENT_SR) for x in X]
