@@ -18,10 +18,10 @@ def predict(model, data):
     predictions = model.predict(data)
     return predictions
 
-def predict_dataFrame(model, data):
+def predict_dataFrame(model, data, target_categories: list = TARGET_GENRES):
     """Make clean DataFrame with probabilities per classes using the loaded model and input scaled data."""
     predictions = predict(model, data)
-    res = pd.DataFrame(predictions, columns=TARGET_GENRES)
+    res = pd.DataFrame(predictions, columns=target_categories)
     res = res.sort_values(by= 0,axis=1, ascending=False)
     return res
 
