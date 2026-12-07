@@ -3,7 +3,7 @@ import pandas as pd
 import tensorflow as tf
 from sklearn.model_selection import train_test_split
 
-from sound_time_machine.model_creation import initialize_first_model
+from sound_time_machine.model_creation.creation import initialize_first_model
 from sound_time_machine.data_load.local import load_target
 from sound_time_machine.model_training.model import model_fit
 
