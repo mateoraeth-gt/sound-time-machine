@@ -1,6 +1,3 @@
-# Import necessary libraries
-import os
-import joblib
 import pandas as pd
 import argparse
 
@@ -36,7 +33,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
 
     parser.add_argument("-mn", "--model_name", help="Name of the model", type=str)
-    parser.add_argument("-mf", "--model_folder", help="Folder of the model", type=str)
+    parser.add_argument("-mf", "--target", help="Folder of the model", type=str)
 
     # Parse arguments received
     args = parser.parse_args()
@@ -46,7 +43,7 @@ if __name__ == "__main__":
 
     # Launch execution
     print(args_dict)
-    model = load_model(args_dict["model_name"], args_dict["model_folder"])
+    model = load_model(args_dict["model_name"], args_dict["target"])
 
     # Sample input data
     sample_data = load_data(size=1, start=0)[0]

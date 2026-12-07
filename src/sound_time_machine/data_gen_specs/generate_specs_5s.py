@@ -4,10 +4,10 @@ import librosa
 import numpy as np
 
 from sound_time_machine.data_preprocessing.preprocessing import signal_to_mel_spectrogram
-from sound_time_machine.params import DEFAULT_SAMPLING_RATE
+from sound_time_machine.params import DEFAULT_SAMPLING_RATE, DATA_PATH
 
-MP3_DIR = Path("../data/mp3_split6_all")
-MELSPEC_5S_DIR = Path("../data/melspec_5s")
+MP3_DIR = Path(f"{DATA_PATH}/mp3_split6_all")
+MELSPEC_5S_DIR = Path(f"{DATA_PATH}/melspec_5s")
 
 LIMIT = None              # 60 mp3 = 10 morceaux pour tester et après None  tout
 
