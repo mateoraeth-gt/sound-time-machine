@@ -6,12 +6,14 @@ import os
 import json
 from fastapi import FastAPI
 import librosa
+import joblib
 
 
 from sound_time_machine.data_preprocessing.preprocessing import features_encoding
 from sound_time_machine.predict.predict import load_data, load_model, predict, predict_dataFrame
 from keras.ops import expand_dims
-from sound_time_machine.model_training.registery import get_absolute_model_path, get_full_model_path
+from sound_time_machine.model_training.registery import get_absolute_model_path, get_full_model_path, download_blob
+
 
 # Params
 
@@ -32,6 +34,9 @@ TARGET_GENRES = [
     'Électro/Dance'
     ]
 
+BLOB_NAME = "model/genre/"
+BUCKET = os.environ.get("BUCKET")
+
 
 # FastAPI instance
 app = FastAPI()
@@ -50,8 +55,8 @@ def dummy(number: int):
 
 # Predict endpoint from local data & model
 
-@app.get("/predict_local")
-def predict_api_local(path: str):
+@app.get("/predict_from_mp3")
+def predict_api_mp3(path: str):
     """Fonction de prediction à partir d'un test local"""
     samples = [librosa.load(path)[0]]
 
@@ -66,15 +71,16 @@ def predict_api_local(path: str):
     return dict_res
 
 
-# Predict endpoint
-#app.get("/predict_cloud")
-#def predict_api_cloud(test: str):
-    """Fonction de prediction à partir d'un test"""
+# Predict endpoint from local model & specto
 
-    new_data_X, new_data_y = load_data(size=1, start=502)
-    music_mel_spec = features_encoding(new_data_X)
+@app.get("/predict_from_specto")
+def predict_api_spec(deezer_id):
+    """Fonction de prediction à partir avec choix de modèle et d'un path mp3"""
+    spec = np.load(f"data/melspec/{deezer_id}.npy")
+    music_mel_spec = features_encoding(spec)
     scaled_spec = expand_dims(music_mel_spec, 3)
 
-    model = load_model()
     pred = predict(model=model, data=scaled_spec)
-    return json.dumps(pred.tolist())
+    dict_res = dict(zip(TARGET_GENRES, pred.flatten().tolist()))
+    dict_res = dict((sorted(dict_res.items(), key=lambda item: item[1], reverse=True)))
+    return dict_res
