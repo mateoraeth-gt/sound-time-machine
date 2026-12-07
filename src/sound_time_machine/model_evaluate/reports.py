@@ -1,5 +1,6 @@
 import argparse
 import joblib
+import sys
 
 from sound_time_machine.model_evaluate.classification_report import plot_classification_report
 from sound_time_machine.model_evaluate.confusion_matrix import plot_confusion_matrix
@@ -16,13 +17,15 @@ def save_reports(model_name: str, target: str):
 
     # Get test_set
     test_ids = get_test_ids_of_a_model(model_name, target)
+    if not test_ids:
+        sys.exit("No ids found.")
+
+    targe_column_name = TARGET_GENRE if target == "genre" else TARGET_DECADE
     X_test, y_true = load_data_from_ids(
         ids=test_ids,
         input=SPECTROGRAM,
-        target=target
+        target=targe_column_name
     )
-
-
     y_pred = model.predict(X_test)
 
     label_list = TARGET_GENRE if target == "genre" else TARGET_DECADE
@@ -42,8 +45,8 @@ def save_reports(model_name: str, target: str):
 
 def get_test_ids_of_a_model(model_name: str, target: str, strategy=BASIC):
     """"Load test ids"""
-    test_ids_file_path = f'{target}/{model_name}_test_ids.joblib'
-    test_ids = joblib.load(test_ids, test_ids_file_path)
+    test_ids_file_path = f'../model/{target}/{model_name}_test_ids.joblib'
+    test_ids = joblib.load(test_ids_file_path)
     return test_ids
 
 

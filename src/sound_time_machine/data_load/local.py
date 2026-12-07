@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import librosa
 from typing import Tuple
+from collections import Counter
 
 DATA_PREFIX = "../data"
 
@@ -26,7 +27,7 @@ LOCAL_IDS = pd.read_csv(f"{DATA_PREFIX}/mini_ids.csv")[DEEZER_ID].to_list()
 def load_data(*,
               size=DEFAULT_SIZE, start=DEFAULT_START,
               input=MP3,
-              target =GENRE,
+              target: str = GENRE,
               from_local=True,
               max_seconds: int = MAX_DURATION,
               sampling_rate: int = DEFAULT_SAMPLING_RATE
@@ -103,11 +104,21 @@ def load_mp3_from_ids(
 
 
 def load_spectrograms_from_ids(ids: list):
-    res = np.array([
-            np.load(f'{DATA_PREFIX}/melspec/{id}.npy')
-            for id in ids
-    ])
-    return res
+    shapes = []
+    res = []
+
+    for id in ids:
+        file_path = f'{DATA_PREFIX}/melspec/{id}.npy'
+        try:
+            content = np.load(file_path)
+            shapes.append(content.shape)
+            res.append(content)
+        except Exception as exc:
+            print(f"!!!! Spectrogram not loaded for id: {id}.")
+
+    shape_counts = dict(Counter(shapes))
+    print(f"Spectrogram shapes are : {shape_counts}")
+    return np.array(res)
 
 
 def load_mp3s(
@@ -117,7 +128,7 @@ def load_mp3s(
     max_seconds: int = MAX_DURATION
 ) -> np.ndarray:
 
-    return load_ids(LOCAL_IDS[start:start+size], sampling_rate, max_seconds)
+    return load_mp3_from_ids(LOCAL_IDS[start:start+size], sampling_rate, max_seconds)
 
 
 def get_mp3s_file_path(
