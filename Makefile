@@ -32,4 +32,4 @@ reports-genre:
 reports-decade:
 	cd src && uv run python sound_time_machine/model_evaluate/reports.py \
 			--target decade \
-			--model_name CNN-model
+			--model_name model_baseline_model

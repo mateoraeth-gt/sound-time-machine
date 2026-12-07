@@ -5,8 +5,17 @@ import sys
 from sound_time_machine.model_evaluate.classification_report import plot_classification_report
 from sound_time_machine.model_evaluate.confusion_matrix import plot_confusion_matrix
 from sound_time_machine.model_training.registery import load_model
-from sound_time_machine.params import TARGET_GENRE, TARGET_DECADE, BASIC, SPECTROGRAM
+from sound_time_machine.params import (
+    TARGET_GENRE, TARGET_GENRES,
+    TARGET_DECADE, TARGET_DECADES,
+    BASIC,
+    SPECTROGRAM
+)
 from sound_time_machine.data_load.local import load_data_from_ids
+from sound_time_machine.predict.predict import predict_dataFrame, get_top_category
+from sound_time_machine.params import PROJECT_PATH, MODEL_PATH
+from pathlib import Path
+
 
 def save_reports(model_name: str, target: str):
     """Function to save reports:
@@ -26,21 +35,29 @@ def save_reports(model_name: str, target: str):
         input=SPECTROGRAM,
         target=targe_column_name
     )
-    y_pred = model.predict(X_test)
+    y_pred = predict_dataFrame(model, X_test)
+    y_pred2 = get_top_category(y_pred, target=target)
 
-    label_list = TARGET_GENRE if target == "genre" else TARGET_DECADE
+    print(f"target : {target}")
+    label_list = TARGET_GENRES if target == "genre" else TARGET_DECADES
+    print(label_list)
 
     fig_conf = plot_confusion_matrix(
-        y_true, y_pred, label_list,
+        y_true, y_pred2, label_list,
         title=f"Confusion Matrix for: {target}/{model_name}"
     )
+
     fig_class = plot_classification_report(
-        y_true, y_pred, label_list,
+        y_true, y_pred2, label_list,
         title=f"Classification Report for: {target}/{model_name}"
     )
 
-    fig_conf.savefig(f'{target}/{model_name}_confusion_matrix.png')
-    fig_class.savefig(f'{target}/{model_name}_classification_report.png')
+    folder_path = f"{MODEL_PATH}/{target}/reports/"
+    folder_path
+    Path(folder_path).mkdir(parents=True, exist_ok=True)
+
+    fig_conf.savefig(f'{folder_path}/{model_name}_confusion_matrix.png')
+    fig_class.savefig(f'{folder_path}/{model_name}_classification_report.png')
 
 
 def get_test_ids_of_a_model(model_name: str, target: str, strategy=BASIC):
@@ -69,7 +86,7 @@ if __name__ == "__main__":
 
     # Delete None args received
     args_dict = {k: v for k, v in vars(args).items() if v is not None}
-
+    print(args_dict)
     save_reports(**args_dict)
 
     print("End of reports creation")

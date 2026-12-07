@@ -4,7 +4,11 @@ import librosa
 from typing import Tuple
 from collections import Counter
 
-DATA_PREFIX = "../data"
+from sound_time_machine.params import (
+    DATA_PATH,
+    DATA_MP3_PATH,
+    DATA_MEL_SPEC_PATH,
+)
 
 GENRE = 'genre_deezer'
 
@@ -19,7 +23,7 @@ MP3 = 'mp3'
 SPECTROGRAM = 'spectrogram'
 MAX_DURATION = 30
 
-LOCAL_IDS = pd.read_csv(f"{DATA_PREFIX}/mini_ids.csv")[DEEZER_ID].to_list()
+LOCAL_IDS = pd.read_csv(f"{DATA_PATH}/mini_ids.csv")[DEEZER_ID].to_list()
 
 
 # Main function
@@ -48,7 +52,7 @@ def load_data(*,
 
 def load_target(ids: list[str], target=GENRE) -> pd.DataFrame:
     ''' load the feature csv with relevant targets from the metadata csv'''
-    df = pd.read_csv(f"{DATA_PREFIX}/metadata.csv")
+    df = pd.read_csv(f"{DATA_PATH}/metadata.csv")
     mask = df[DEEZER_ID].isin(ids)
     return df[mask][[DEEZER_ID, target]].set_index(DEEZER_ID)
 
@@ -56,7 +60,7 @@ def load_target(ids: list[str], target=GENRE) -> pd.DataFrame:
 
 def load_spectrograms(size=DEFAULT_SIZE, start=DEFAULT_START) -> np.ndarray:
     return np.array([
-        np.load(f'{DATA_PREFIX}/melspec/{id}.npy')
+        np.load(f'{DATA_MEL_SPEC_PATH}/{id}.npy')
         for id in LOCAL_IDS[start:start+size]
     ])
 
@@ -72,14 +76,15 @@ def load_data_from_ids(
     f'''load ids X, y elements from the data, with y the specified {target}
     {input} : either 'mp3' or 'spectrogram'
     '''
+    found_ids = []
     if from_local:
-            X = None
-            if input == MP3:
-                X = load_mp3_from_ids(ids, sampling_rate, max_seconds)
-            if input == SPECTROGRAM:
-                X = load_spectrograms_from_ids(ids)
-            y = load_target(ids, target)
-            return X, y
+        X = None
+        if input == MP3:
+            X = load_mp3_from_ids(ids, sampling_rate, max_seconds)
+        if input == SPECTROGRAM:
+            X = load_spectrograms_from_ids(ids, found_ids)
+        y = load_target(found_ids, target)
+        return X, y
 
 
 def load_mp3_from_ids(
@@ -91,7 +96,7 @@ def load_mp3_from_ids(
     max_duration = max_seconds * sampling_rate
 
     for id in ids:
-        input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
+        input_path = f'{DATA_MP3_PATH}/{id}.mp3'
         my_duration = librosa.get_duration(path=input_path) * sampling_rate
 
         res += [
@@ -104,16 +109,17 @@ def load_mp3_from_ids(
     return res
 
 
-def load_spectrograms_from_ids(ids: list):
+def load_spectrograms_from_ids(ids: list, found_ids: list = []):
     shapes = []
     res = []
 
     for id in ids:
-        file_path = f'{DATA_PREFIX}/melspec/{id}.npy'
+        file_path = f'{DATA_MEL_SPEC_PATH}/{id}.npy'
         try:
             content = np.load(file_path)
             shapes.append(content.shape)
             res.append(content)
+            found_ids.append(id)
         except Exception as exc:
             print(f"!!!! Spectrogram not loaded for id: {id}.")
 
@@ -141,7 +147,7 @@ def get_mp3s_file_path(
     res = []
 
     for id in LOCAL_IDS[start:start+size]:
-        input_path = f'{DATA_PREFIX}/mp3/{id}.mp3'
+        input_path = f'{DATA_MP3_PATH}/{id}.mp3'
         res += [input_path]
 
     return res
