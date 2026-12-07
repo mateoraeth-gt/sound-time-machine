@@ -4,7 +4,7 @@ import librosa
 from typing import Tuple
 from collections import Counter
 
-DATA_PREFIX = "../data"
+DATA_PREFIX = "./data"
 
 GENRE = 'genre_deezer'
 
