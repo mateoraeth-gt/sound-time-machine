@@ -199,13 +199,13 @@ def sample_target(ids, target: str = TARGET):
 
 def feature_target_from(ids, from_local=False, target: str = TARGET, input: str = SPECTROGRAM, on_5s: bool = False):
     if from_local:
-        X, y = lc.load_data_from_ids(ids, target=target, input=input)
+        X, y = lc.load_data_from_ids(ids, target=target, input=input, on_5s=on_5s)
     else:
         ids, X = lb.load_mp3s_from_bucket(ids=ids)
         y = sample_target(ids=ids, target=target)
 
     if on_5s:
-        y = np.array([y[i] for i in range(len(y)) for _ in range(6)])
+        y = y.iloc[np.repeat(np.arange(len(y)), 6)].reset_index(drop=True)
 
     if input == MP3:
         X, y = manage_signals_file_sizes(X, y=y)
