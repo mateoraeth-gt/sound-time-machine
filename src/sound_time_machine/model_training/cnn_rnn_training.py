@@ -1,7 +1,8 @@
 from sound_time_machine.data_load.filter import filter_safe_genres, generate_balanced_train_test
 from sound_time_machine.model_training.model import model_fit
 from sound_time_machine.model_creation.cnn_rnn import create_CNN_RNN_2
-from sound_time_machine.data_load.cloud import spec_on_disk, spec_target_from
+from sound_time_machine.data_load.local import spec_on_disk, spec_target_from
+from sound_time_machine.data_preprocessing.preprocessing import sample_target
 from sound_time_machine.params import *
 import joblib
 import json
@@ -15,14 +16,13 @@ def check(model_name:str):
         mode='max',
         save_best_only=True)
 
-def train():
+def train(epochs=200):
     safe_ids = filter_safe_genres(spec_on_disk(on_5s=True))
 
     test = 1
     nb_test = 1
     batch_size=8
     learning_rate=0.004
-    epochs=200
     patience = 50
 
     model_name = f'cnn-rnn-2-test-{test}-batch-{batch_size}-safe-balanced-{nb_test}-test-{learning_rate}-lr-{patience}-patience'

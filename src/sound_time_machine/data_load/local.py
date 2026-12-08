@@ -6,6 +6,7 @@ from collections import Counter
 
 from sound_time_machine.params import *
 from sound_time_machine.data_load.filter import filter_safe_genres
+from sound_time_machine.data_preprocessing.preprocessing import (sample_target, target_encoding)
 
 GENRE = 'genre_deezer'
 
