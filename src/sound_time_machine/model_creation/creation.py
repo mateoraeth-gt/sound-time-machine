@@ -1,6 +1,7 @@
 from keras import Sequential, Input, layers
-from keras.layers import Conv2D, MaxPool2D, Flatten, Dense, LSTM, Dropout
+from keras.layers import Conv1D, Conv2D, MaxPool2D, Flatten, Dense, LSTM, Dropout
 from keras.optimizers import Adam
+from sklearn.ensemble import RandomForestClassifier
 
 import tensorflow as tf
 from keras import layers, models
@@ -41,7 +42,6 @@ def initialize_first_model(target: str = TARGET, input_shape=INPUT_SHAPE):
         Conv2D(8, (4,4), activation='relu', padding='same'),
         MaxPool2D(pool_size=(2,2)),
         Conv2D(16, (3,3), activation='relu'),
-        MaxPool2D(pool_size=(2,2)),
         Flatten(),
         Dense(10, activation='relu'),
         last_layer(target)
@@ -56,7 +56,7 @@ def initialize_first_model(target: str = TARGET, input_shape=INPUT_SHAPE):
 
     return model
 
-def create_RNN_01(*, target: str = TARGET,  only_safe=False, input_shape=INPUT_SHAPE):
+def create_RNN_01(*, target=TARGET,  only_safe_genres=False, input_shape=INPUT_SHAPE, learning_rate=0.01):
 
     # Architecture from https://towardsdatascience.com/recurrent-neural-nets-for-audio-classification-81cb62327990/
     model = Sequential([
@@ -67,13 +67,13 @@ def create_RNN_01(*, target: str = TARGET,  only_safe=False, input_shape=INPUT_S
         Dropout(0.4),
         Dense(48, activation='relu'),
         Dropout(0.4),
-        Dense(24, activation='softmax'),
-        last_layer(target, only_safe=only_safe)
+        Dense(24, activation='relu'),
+        last_layer(target, only_safe_genres=only_safe_genres)
         ])
 
     model.compile(
         loss='categorical_crossentropy',
-        optimizer=create_optimizer(learning_rate=0.001),
+        optimizer=create_optimizer(learning_rate=learning_rate),
         metrics=['accuracy'],
     )
     return model
@@ -128,5 +128,41 @@ def build_cpu_decade_cnn(target: str = TARGET_GENRE, input_shape=INPUT_SHAPE):
         optimizer=tf.keras.optimizers.Adam(learning_rate=1e-3),
         loss='sparse_categorical_crossentropy',
         metrics=['accuracy']
+    )
+    return model
+
+
+def create_RNN_02(*, target=TARGET,  only_safe_genres=False, input_shape=INPUT_SHAPE, learning_rate=0.01):
+    model = Sequential([
+        LSTM(128,input_shape=input_shape[:-1]),
+        Dense(48, activation='relu'),
+        Dense(24, activation='relu'),
+        last_layer(target, only_safe_genres=only_safe_genres)
+        ])
+
+    model.compile(
+        loss='categorical_crossentropy',
+        optimizer=create_optimizer(learning_rate=learning_rate),
+        metrics=['accuracy'],
+    )
+
+    return model
+
+def create_CNN_RNN(*,
+                   target=TARGET, only_safe_genres=True, input_shape=INPUT_SHAPE,
+                   learning_rate=0.001):
+    # from https://medium.com/data-science/using-cnns-and-rnns-for-music-genre-recognition-2435fb2ed6af
+    model = Sequential([
+        Conv1D(96, kernel_size=4, activation='relu'),
+        Conv1D(20, kernel_size=4, activation='relu'),
+        Conv1D(20, kernel_size=4, activation='relu'),
+        LSTM(96),
+        Dense(64, activation='relu'),
+        last_layer(target, only_safe_genres=only_safe_genres)
+    ])
+    model.compile(
+        loss='categorical_crossentropy',
+        optimizer=create_optimizer(learning_rate=learning_rate),
+        metrics=['accuracy'],
     )
     return model
