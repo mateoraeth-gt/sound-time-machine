@@ -37,7 +37,7 @@ def load_data(
     if from_local:
         X = None
         if input == MP3:
-            X = load_mp3s(size, start, sampling_rate, max_seconds, on_5s=on_5s)
+            X = load_mp3s(size=size, start=start, sampling_rate=sampling_rate, max_seconds=max_seconds, on_5s=on_5s)
         if input == SPECTROGRAM:
             X = load_spectrograms(size, start, on_5s=on_5s)
         y = load_target(LOCAL_IDS[start:start+size], target)
@@ -49,7 +49,7 @@ def load_target(ids: list[str], target=GENRE) -> pd.DataFrame:
     ''' load the feature csv with relevant targets from the metadata csv'''
     df = pd.read_csv(f"{DATA_PATH}/metadata.csv")
     mask = df[DEEZER_ID].isin(ids)
-    return df[mask][[DEEZER_ID, target]].set_index(DEEZER_ID)
+    return df[mask][[DEEZER_ID, target]].set_index(DEEZER_ID).reindex(ids)
 
 # Inputs
 
@@ -80,7 +80,7 @@ def load_data_from_ids(
     if from_local:
         X = None
         if input == MP3:
-            X = load_mp3_from_ids(ids, sampling_rate, max_seconds, on_5s=on_5s)
+            X = load_mp3_from_ids(ids, max_seconds=max_seconds, sampling_rate=sampling_rate, on_5s=on_5s)
         if input == SPECTROGRAM:
             X = load_spectrograms_from_ids(ids, found_ids, on_5s=on_5s)
         y = load_target(found_ids, target)
@@ -98,19 +98,20 @@ def load_mp3_from_ids(
 
     if on_5s:
        ids = get_ids_on_5s(ids)
-
+    loaded_ids = []
     for id in ids:
         input_path = f'{DATA_MP3_PATH}/{id}.mp3'
         my_duration = librosa.get_duration(path=input_path) * sampling_rate
 
-        res += [
-            librosa.load(
-                input_path,
-                    sr=sampling_rate,
-                    duration=max_duration if my_duration > max_duration else None
-                    )[0]
-                ]
-    return res
+        signal = librosa.load(
+                        input_path,
+                            sr=sampling_rate,
+                            duration=max_duration if my_duration > max_duration else None
+                            )[0]
+        if my_duration > 10 * sampling_rate:
+            res += [signal]
+            loaded_ids.append(id)
+    return res, loaded_ids
 
 
 def load_spectrograms_from_ids(

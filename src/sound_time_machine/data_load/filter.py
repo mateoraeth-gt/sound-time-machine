@@ -20,3 +20,44 @@ def generate_balanced_train_test(ids=[], *, nb_test=1, targets=SAFE_GENRES, trai
         trains.append(metadata_df[mask][:last_train_id][DEEZER_ID].to_list())
         tests.append(metadata_df[mask][last_train_id:last_test_id][DEEZER_ID].to_list())
     return [x for train in trains for x in train], [x for test in tests for x in test]
+
+
+def get_available_ids(mp3_folder: str) -> list[str]:
+    folder = Path(mp3_folder)
+    # Récupère le nom de chaque fichier .mp3 sans son extension
+    res = [int(file.stem) for file in folder.glob("*.mp3")]
+    return res
+
+
+def generate_balanced_train_test2(nb_ids=200, *, nb_test=1, targets=SAFE_GENRES, train_test_radio = 3):
+    """pour un ratio 3 vs 1 de trin test mettre:
+    train_test_radio = 3
+    nb_test=1
+    """
+    dtf_metadata = pd.read_csv(METADATA)
+
+    # ids available in local
+    available_ids = get_available_ids(DATA_MP3_PATH)
+
+    dtf_filtered = dtf_metadata[dtf_metadata[DEEZER_ID].isin(available_ids)]
+    print("!!!!!!!!!!!!!!!!!!!!!!")
+    print(dtf_filtered["decade"].unique().tolist())
+    print(dtf_filtered["decade"].value_counts())
+
+    NB_EACH_CAT_HEAD = int(nb_ids * (train_test_radio - nb_test) / train_test_radio)
+    NB_EACH_CAT_TAIL = int(nb_ids * (nb_test) / train_test_radio)
+
+    two_cat = targets# [2000, 1960]
+    target = "decade"
+
+    dtf_cat_1 = dtf_filtered[dtf_filtered[target] == two_cat[0]].head(NB_EACH_CAT_HEAD)
+    dtf_cat_2 = dtf_filtered[dtf_filtered[target] == two_cat[1]].head(NB_EACH_CAT_HEAD)
+
+    dtf_2_cat = pd.concat([dtf_cat_1, dtf_cat_2]).reset_index(drop=True)
+    x_train_ids = dtf_2_cat[DEEZER_ID].unique().tolist()
+
+    dtf_cat_1 = dtf_filtered[dtf_filtered[target] == two_cat[0]].tail(NB_EACH_CAT_TAIL)
+    dtf_cat_2 = dtf_filtered[dtf_filtered[target] == two_cat[1]].tail(NB_EACH_CAT_TAIL)
+    dtf_2_cat = pd.concat([dtf_cat_1, dtf_cat_2]).reset_index(drop=True)
+    x_test_ids = dtf_2_cat[DEEZER_ID].unique().tolist()
+    return x_train_ids, x_test_ids
