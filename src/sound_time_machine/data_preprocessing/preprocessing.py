@@ -1,15 +1,20 @@
 import numpy as np
 import pandas as pd
 import librosa
-import matplotlib.pyplot as plt
-from sklearn.preprocessing import LabelEncoder
 from keras.ops import expand_dims
-from keras.utils import to_categorical
 from typing import Tuple
 
 import sound_time_machine.data_load.cloud as lb
 import sound_time_machine.data_load.local as lc
-from sound_time_machine.params import *
+from sound_time_machine.params import (
+    HOP_LENGTH, N_FFT, DEFAULT_SAMPLING_RATE,
+    DEEZER_ID, METADATA, SAFE_GENRES,
+    SAFE_DECADES, TARGET_GENRES, TARGET_DECADES,
+    TARGET_GENRE, TARGET,
+    SPECTROGRAM, MP3,
+)
+from sound_time_machine.data_preprocessing.target import sample_target, target_encoding
+
 
 MAX_SECONDS = 30
 MIN_SECONDS = 25
@@ -169,32 +174,8 @@ def features_encoding(X: list, input: str = SPECTROGRAM):
 
     return X_fourier_scaled
 
-def get_categories(target: str, filter_safe: bool = False):
-    if filter_safe:
-        return SAFE_GENRES if target == TARGET_GENRE else SAFE_DECADES
-    else:
-        return TARGET_GENRES if target == TARGET_GENRE else TARGET_DECADES
 
 
-def target_encoding(y=pd.DataFrame, *, target=TARGET_GENRE, filter_safe : bool = False):
-    '''
-    Categorical encoding for targets
-    '''
-    target_column = "genre_deezer" if target == TARGET_GENRE else target
-    target_categories = get_categories(target=target_column, filter_safe=filter_safe)
-    target_categories = [str(t) for t in target_categories]
-
-    print(f"Target Encoding is done with : {target_categories}, {type(target_categories[0])}")
-
-    y[target_column] = y[target_column].astype(str)
-    print(f"Our target values in y are: {y[target].unique().tolist()}")
-
-    encoder = LabelEncoder()
-    encoder.fit(target_categories)
-    y_encoded = to_categorical(encoder.transform(y[target_column]), num_classes=len(target_categories))
-
-
-    return y_encoded
 
 
 def expanding_dims_for_model(X_train, X_test):
@@ -202,10 +183,8 @@ def expanding_dims_for_model(X_train, X_test):
     X_test_scaled = expand_dims(X_test, 3)
     return X_train_scaled, X_test_scaled
 
-def sample_target(ids, target: str = TARGET):
-    metadata_df = pd.read_csv(METADATA)
-    mask = metadata_df[DEEZER_ID].isin(ids)
-    return metadata_df[mask][[DEEZER_ID, target]]
+
+
 
 def feature_target_from(ids, from_local=False, target: str = TARGET, input: str = SPECTROGRAM, on_5s: bool = False, filter_safe: bool = False):
     if from_local:

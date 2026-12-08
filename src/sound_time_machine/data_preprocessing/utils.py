@@ -30,3 +30,4 @@ def plot_mel_spectrogram(mel_spect: np.ndarray, sampling_rate: int):
     );
     plt.title('Mel Spectrogram');
     plt.colorbar(format='%+2.0f dB');
+

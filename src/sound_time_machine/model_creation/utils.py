@@ -1,9 +1,9 @@
 from keras.layers import Dense
 from keras.optimizers import Adam
 
-from sound_time_machine.data_preprocessing.preprocessing import get_categories
+from sound_time_machine.data_preprocessing.target import get_categories
 
-from sound_time_machine.params import *
+from sound_time_machine.params import TARGET, TARGET_GENRE, TARGET_DECADE, TARGET_YEAR
 
 def create_optimizer(*, learning_rate=0.01):
     return Adam(learning_rate=learning_rate)
