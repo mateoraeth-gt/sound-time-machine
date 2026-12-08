@@ -4,21 +4,14 @@ import librosa
 from typing import Tuple
 from collections import Counter
 
-from sound_time_machine.params import (
-    DATA_PATH,
-    DATA_MP3_PATH,
-    DATA_MEL_SPEC_PATH,
-)
+from sound_time_machine.params import *
+from sound_time_machine.data_load.filter import filter_safe_genres
+from sound_time_machine.data_preprocessing.preprocessing import (sample_target, target_encoding)
 
 GENRE = 'genre_deezer'
 
-DEEZER_ID = 'deezer_id'
-
 DEFAULT_SIZE = 10
 DEFAULT_START = 0
-
-DEFAULT_SAMPLING_RATE = 22050
-
 MP3 = 'mp3'
 SPECTROGRAM = 'spectrogram'
 MAX_DURATION = 30
@@ -192,3 +185,39 @@ def get_mp3s_file_path(
 
 def get_ids_on_5s(ids: list) -> list:
     return [f"{song_id}_6_{i}" for song_id in ids for i in range(6)]
+
+
+def spec_target_from(ids, *, filter_safe_genre=False, on_5s=False):
+    ids = ids
+    if filter_safe_genre:
+        ids = filter_safe_genres(ids)
+    X_train, y_train = None, None
+    if on_5s:
+        X_train = np.array([
+            np.load(f"../data/melspec_5s/{id}_6_{i}.npy") for id in ids for i in range(6)
+            ])
+        y_train = sample_target(ids)
+        y_train = target_encoding(y_train, filter_safe=filter_safe_genre)
+        y_train = np.array([y_train[i] for i in range(len(y_train)) for _ in range(6) ])
+    else:
+        X_train = np.array([np.load(f"../data/melspec/{id}.npy") for id in ids])
+        y_train = sample_target(ids)
+        y_train = target_encoding(y_train, filter_safe=filter_safe_genre)
+    return X_train, y_train
+
+def spec_on_disk(on_5s=False):
+    mel_on_disk_ids = []
+    repo = None
+    if on_5s:
+        repo =  Path("../data/melspec_5s")
+    else:
+        repo =  Path("../data/melspec")
+
+    for file in repo.rglob("*.npy"):
+        if file.is_file():
+            if on_5s:
+                mel_on_disk_ids.append(int(file.name[:-8]))
+            else:
+                mel_on_disk_ids.append(int(file.name[:-4]))
+
+    return list(set(mel_on_disk_ids))
