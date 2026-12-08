@@ -37,9 +37,12 @@ def get_bucket() -> storage.Bucket:
 
 
 # Trouver les morceaux dans le bucket
-def list_mp3_ids(bucket: storage.Bucket,
-                 size: int = DEFAULT_SIZE,
-                 start: int = DEFAULT_START) -> list[str]:
+def list_mp3_ids(
+    bucket: storage.Bucket,
+    size: int = DEFAULT_SIZE,
+    start: int = DEFAULT_START,
+    on_5s: bool = False,
+) -> list[str]:
     """Renvoie 'size' deezer_id présents dans le bucket, à partir de la position 'start'."""
     # match_glob : on ne garde que les fichiers .mp3 du dossier mp3/
     blobs = bucket.list_blobs(match_glob=f"{MP3_FOLDER}/*.mp3", max_results=start + size)
@@ -53,9 +56,12 @@ def list_mp3_ids(bucket: storage.Bucket,
 
 
 # Telecharger et lire un morceau
-def load_mp3(bucket: storage.Bucket,
-             deezer_id: str,
-             sampling_rate: int = DEFAULT_SAMPLING_RATE) -> np.ndarray:
+def load_mp3(
+    bucket: storage.Bucket,
+    deezer_id: str,
+    sampling_rate: int = DEFAULT_SAMPLING_RATE,
+    on_5s: bool = False
+) -> np.ndarray:
     """Lit un MP3 du bucket (blob.open), le copie dans un fichier temporaire et renvoie le signal audio."""
     blob = bucket.blob(f"{MP3_FOLDER}/{deezer_id}.mp3")
 
@@ -71,12 +77,14 @@ def load_mp3(bucket: storage.Bucket,
 
 
 # Fonction principale : charger plusieurs morceaux
-def load_mp3s_from_bucket(*,
-                          size: int = DEFAULT_SIZE,
-                          start: int = DEFAULT_START,
-                          ids: list[str] | None = None,
-                          sampling_rate: int = DEFAULT_SAMPLING_RATE
-                          ) -> tuple[list[str], list[np.ndarray]]:
+def load_mp3s_from_bucket(
+    *,
+    size: int = DEFAULT_SIZE,
+    start: int = DEFAULT_START,
+    ids: list[str] | None = None,
+    sampling_rate: int = DEFAULT_SAMPLING_RATE,
+    on_5s: bool = False
+) -> tuple[list[str], list[np.ndarray]]:
     """
     Renvoie deux listes dans le même ordre : les deezer_id et les signaux audio.
     Si "ids" est donné, on charge exactement ces morceaux.
@@ -87,7 +95,7 @@ def load_mp3s_from_bucket(*,
     if ids is None:
         ids = list_mp3_ids(bucket, size=size, start=start)
 
-    signals = [load_mp3(bucket, deezer_id, sampling_rate) for deezer_id in ids]
+    signals = [load_mp3(bucket, deezer_id, sampling_rate, on_5s=on_5s) for deezer_id in ids]
     return ids, signals
 
 # Fonction principale : Télécharger des blob depuis le bucket

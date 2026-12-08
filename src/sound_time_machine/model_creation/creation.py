@@ -1,5 +1,6 @@
 from keras import Sequential, Input, layers
 from keras.layers import Conv2D, MaxPool2D, Flatten, Dense, LSTM, Dropout
+from keras.optimizers import Adam
 
 import tensorflow as tf
 from keras import layers, models
@@ -8,7 +9,10 @@ from sound_time_machine.data_preprocessing.preprocessing import get_categories
 from sound_time_machine.params import *
 
 # Baseline model
-# INPUT_SHAPE, INPUT_SHAPE_30S et INPUT_SHAPE_5S, MP3_INPUT_SHAPE, SPECTROGRAM_INPUT_SHAPE sont dans params.py
+# INPUT_SHAPE, INPUT_SHAPE_30S et INPUT_SHAPE_5S sont dans params.py
+
+def create_optimizer(*, learning_rate=0.01):
+    return Adam(learning_rate=learning_rate)
 
 
 def last_layer(target: str = TARGET, *, only_safe: bool = False):
@@ -26,13 +30,11 @@ def last_layer(target: str = TARGET, *, only_safe: bool = False):
     raise "Unsupported Target"
 
 
-def initialize_first_model(target: str = TARGET, input_shape=INPUT_SHAPE, input: str = MP3):
+def initialize_first_model(target: str = TARGET, input_shape=INPUT_SHAPE):
     '''
     Model architecture and compiling
     input_shape : INPUT_SHAPE_30S (30 s) ou INPUT_SHAPE_5S (5 s), INPUT_SHAPE par défaut
     '''
-
-    # input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
 
     model = Sequential([
         Input(shape=input_shape),
@@ -48,15 +50,13 @@ def initialize_first_model(target: str = TARGET, input_shape=INPUT_SHAPE, input:
 
     model.compile(
         loss='categorical_crossentropy',
-        optimizer='adam',
+        optimizer=create_optimizer(),
         metrics=['accuracy']
     )
 
     return model
 
-def create_RNN_01(*, target: str = TARGET,  only_safe=False, input_shape=INPUT_SHAPE, input: str = MP3):
-
-    # input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
+def create_RNN_01(*, target: str = TARGET,  only_safe=False, input_shape=INPUT_SHAPE):
 
     # Architecture from https://towardsdatascience.com/recurrent-neural-nets-for-audio-classification-81cb62327990/
     model = Sequential([
@@ -73,14 +73,12 @@ def create_RNN_01(*, target: str = TARGET,  only_safe=False, input_shape=INPUT_S
 
     model.compile(
         loss='categorical_crossentropy',
-        optimizer='adam',
-        metrics=['accuracy']
+        optimizer=create_optimizer(learning_rate=0.001),
+        metrics=['accuracy'],
     )
     return model
 
-def build_decade_cnn_01(target: str = TARGET, input_shape=INPUT_SHAPE, input: str = MP3):
-
-    # input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
+def build_decade_cnn_01(target: str = TARGET, input_shape=INPUT_SHAPE):
 
     model = Sequential([
         Input(shape=input_shape),
@@ -102,8 +100,7 @@ def build_decade_cnn_01(target: str = TARGET, input_shape=INPUT_SHAPE, input: st
     return model
 
 
-def build_cpu_decade_cnn(target: str = TARGET_GENRE, input_shape=INPUT_SHAPE, input: str = MP3):
-    # input_shape = MP3_INPUT_SHAPE if input == MP3 else SPECTROGRAM_INPUT_SHAPE
+def build_cpu_decade_cnn(target: str = TARGET_GENRE, input_shape=INPUT_SHAPE):
 
     inputs = layers.Input(shape=input_shape)
 
