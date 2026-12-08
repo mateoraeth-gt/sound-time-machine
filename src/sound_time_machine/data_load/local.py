@@ -28,23 +28,25 @@ LOCAL_IDS = pd.read_csv(f"{DATA_PATH}/mini_ids.csv")[DEEZER_ID].to_list()
 
 # Main function
 
-def load_data(*,
-              size=DEFAULT_SIZE, start=DEFAULT_START,
-              input=MP3,
-              target: str = GENRE,
-              from_local=True,
-              max_seconds: int = MAX_DURATION,
-              sampling_rate: int = DEFAULT_SAMPLING_RATE
-    ) -> Tuple[list[np.array], pd.DataFrame]:
+def load_data(
+    *,
+    size=DEFAULT_SIZE, start=DEFAULT_START,
+    input=MP3,
+    target: str = GENRE,
+    from_local=True,
+    max_seconds: int = MAX_DURATION,
+    sampling_rate: int = DEFAULT_SAMPLING_RATE,
+    on_5s: bool = False,
+) -> Tuple[list[np.array], pd.DataFrame]:
     f'''load {size} X, y elements from the data, with y the specified {target}
     {input} : either 'mp3' or 'spectrogram'
     '''
     if from_local:
         X = None
         if input == MP3:
-            X = load_mp3s(size, start, sampling_rate, max_seconds)
+            X = load_mp3s(size, start, sampling_rate, max_seconds, on_5s=on_5s)
         if input == SPECTROGRAM:
-            X = load_spectrograms(size, start)
+            X = load_spectrograms(size, start, on_5s=on_5s)
         y = load_target(LOCAL_IDS[start:start+size], target)
         return X, y
 
@@ -58,10 +60,14 @@ def load_target(ids: list[str], target=GENRE) -> pd.DataFrame:
 
 # Inputs
 
-def load_spectrograms(size=DEFAULT_SIZE, start=DEFAULT_START) -> np.ndarray:
+def load_spectrograms(size=DEFAULT_SIZE, start=DEFAULT_START, on_5s: bool = False) -> np.ndarray:
+    ids = LOCAL_IDS[start:start+size]
+    if on_5s:
+       ids = get_ids_on_5s(ids)
+
     return np.array([
         np.load(f'{DATA_MEL_SPEC_PATH}/{id}.npy')
-        for id in LOCAL_IDS[start:start+size]
+        for id in ids
     ])
 
 
@@ -71,7 +77,8 @@ def load_data_from_ids(
     target: str = GENRE,
     from_local: bool = True,
     max_seconds: int = MAX_DURATION,
-    sampling_rate: int = DEFAULT_SAMPLING_RATE
+    sampling_rate: int = DEFAULT_SAMPLING_RATE,
+    on_5s: bool = False
 ):
     f'''load ids X, y elements from the data, with y the specified {target}
     {input} : either 'mp3' or 'spectrogram'
@@ -80,9 +87,9 @@ def load_data_from_ids(
     if from_local:
         X = None
         if input == MP3:
-            X = load_mp3_from_ids(ids, sampling_rate, max_seconds)
+            X = load_mp3_from_ids(ids, sampling_rate, max_seconds, on_5s=on_5s)
         if input == SPECTROGRAM:
-            X = load_spectrograms_from_ids(ids, found_ids)
+            X = load_spectrograms_from_ids(ids, found_ids, on_5s=on_5s)
         y = load_target(found_ids, target)
         return X, y
 
@@ -90,10 +97,14 @@ def load_data_from_ids(
 def load_mp3_from_ids(
     ids: list,
     max_seconds: int = MAX_DURATION,
-    sampling_rate: int = DEFAULT_SAMPLING_RATE
+    sampling_rate: int = DEFAULT_SAMPLING_RATE,
+    on_5s: bool = False,
 ):
     res = []
     max_duration = max_seconds * sampling_rate
+
+    if on_5s:
+       ids = get_ids_on_5s(ids)
 
     for id in ids:
         input_path = f'{DATA_MP3_PATH}/{id}.mp3'
@@ -109,9 +120,16 @@ def load_mp3_from_ids(
     return res
 
 
-def load_spectrograms_from_ids(ids: list, found_ids: list = []):
+def load_spectrograms_from_ids(
+    ids: list,
+    found_ids: list = [],
+    on_5s: bool = False
+):
     shapes = []
     res = []
+
+    if on_5s:
+       ids = get_ids_on_5s(ids)
 
     for id in ids:
         file_path = f'{DATA_MEL_SPEC_PATH}/{id}.npy'
@@ -132,22 +150,38 @@ def load_mp3s(
     size: int = DEFAULT_SIZE,
     start: int = DEFAULT_START,
     sampling_rate: int = DEFAULT_SAMPLING_RATE,
-    max_seconds: int = MAX_DURATION
+    max_seconds: int = MAX_DURATION,
+    on_5s: bool = False,
 ) -> np.ndarray:
 
-    return load_mp3_from_ids(LOCAL_IDS[start:start+size], max_seconds=max_seconds,sampling_rate=sampling_rate)
+    return load_mp3_from_ids(
+        LOCAL_IDS[start:start+size],
+        max_seconds=max_seconds,
+        sampling_rate=sampling_rate,
+        on_5s=on_5s,
+    )
 
 
 
 def get_mp3s_file_path(
     size=DEFAULT_SIZE,
     start=DEFAULT_START,
+    on_5s: bool = False,
 ) -> np.ndarray:
 
     res = []
 
-    for id in LOCAL_IDS[start:start+size]:
+    ids = LOCAL_IDS[start:start+size]
+
+    if on_5s:
+        ids = get_ids_on_5s(ids)
+
+    for id in ids:
         input_path = f'{DATA_MP3_PATH}/{id}.mp3'
         res += [input_path]
 
     return res
+
+
+def get_ids_on_5s(ids: list) -> list:
+    return [f"{song_id}_6_{i}" for song_id in ids for i in range(6)]
