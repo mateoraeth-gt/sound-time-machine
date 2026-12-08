@@ -25,7 +25,7 @@ app = FastAPI()
 
 # Load Model from Bucket
 
-local_path_genre = "./model/genre/CNN-model-gcs.joblib"
+local_path_genre = "./model/genre/cnn_5s_v2_mateo.joblib"
 local_path_decade = "./model/decade/cnn_model_5s_aline_two_cat_batch_14.joblib"
 
 download_blob(
