@@ -157,11 +157,11 @@ def features_encoding(X: list, input: str = SPECTROGRAM):
     if len(X) == 0:
         return X
 
-    if input == "MP3":
+    if input == MP3:
         # First we build the spectograms
         X_fourier = (np.array([signal_to_mel_spectrogram(x) for x in X]))
     else:
-        X_fourier = X
+        X_fourier = np.array(X)
     X_fourier_scaled = X_fourier / X_fourier.min()
     return X_fourier_scaled
 
