@@ -44,19 +44,19 @@ def build_cpu_decade_cnn(target: str = TARGET_GENRE, input_shape=INPUT_SHAPE):
         x = layers.SeparableConv2D(filters, (3, 3), padding='same', use_bias=False)(x)
         x = layers.BatchNormalization()(x)
         x = layers.ReLU()(x)
-        x = layers.MaxPooling2D((2, 2))(x)
-        x = layers.Dropout(0.2)(x)
+        # x = layers.MaxPooling2D((2, 2))(x)
+        # x = layers.Dropout(0.2)(x)
 
     # Lightweight classification head
     x = layers.GlobalAveragePooling2D()(x)
     x = layers.Dense(128, activation='relu')(x)
-    x = layers.Dropout(0.3)(x)
+    # x = layers.Dropout(0.3)(x)
     outputs = last_layer(target)(x)
 
     model = models.Model(inputs, outputs)
     model.compile(
         optimizer=tf.keras.optimizers.Adam(learning_rate=1e-3),
-        loss='sparse_categorical_crossentropy',
+        loss='categorical_crossentropy',
         metrics=['accuracy']
     )
     return model
