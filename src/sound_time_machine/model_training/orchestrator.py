@@ -15,10 +15,8 @@ from sound_time_machine.model_training.registery import(
     save_ids_set,
     model_exists,
 )
-from sound_time_machine.model_creation.creation import (
-    initialize_first_model,
+from sound_time_machine.model_creation.decade_cnn import (
     build_decade_cnn_01,
-    build_cpu_decade_cnn,
 )
 from sound_time_machine.model_training.train_test_split import TrainTestSplit
 from sound_time_machine.params import *
