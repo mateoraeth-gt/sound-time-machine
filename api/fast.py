@@ -13,7 +13,7 @@ import numpy as np
 from sound_time_machine.data_preprocessing.preprocessing import features_encoding
 from sound_time_machine.predict.predict import load_data, load_model, predict, predict_dataFrame
 from keras.ops import expand_dims
-from sound_time_machine.model_training.registery import get_absolute_model_path, get_full_model_path, download_blob
+from sound_time_machine.model_training.registery import download_blob
 from sound_time_machine.params import TARGET_GENRES, MODEL_PATH, BUCKET
 
 BLOB_NAME = "model/genre/CNN-model.joblib.joblib"
