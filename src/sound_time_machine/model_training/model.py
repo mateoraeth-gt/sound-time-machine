@@ -20,14 +20,15 @@ def meta_eval_train(model, X_train, y_train, *, plot_loss=False, show_accuracy=F
 
 def model_fit(model, X, y, *, epochs: int = 1, batch_size: int = 1):
 
-    es = EarlyStopping(patience=30, restore_best_weights=True)
+    es = EarlyStopping(patience=5, restore_best_weights=True)
 
     return model.fit(
         x=X,
         y=y,
         batch_size=batch_size,
         epochs=epochs,
-        verbose=1
+        verbose=1,
+        callbacks=[es],
         )
 
 
