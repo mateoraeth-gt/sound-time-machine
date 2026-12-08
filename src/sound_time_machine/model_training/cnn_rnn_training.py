@@ -23,8 +23,9 @@ def train():
     batch_size=8
     learning_rate=0.004
     epochs=200
+    patience = 50
 
-    model_name = f'cnn-rnn-2-test-{test}-batch-{batch_size}-safe-balanced-{nb_test}-test-{learning_rate}-lr-50-patience'
+    model_name = f'cnn-rnn-2-test-{test}-batch-{batch_size}-safe-balanced-{nb_test}-test-{learning_rate}-lr-{patience}-patience'
 
     train_ids, test_ids = generate_balanced_train_test(safe_ids, nb_test=nb_test)
     with open(f'../model/genre/{model_name}-train-tests.test', 'w') as f:
@@ -32,5 +33,8 @@ def train():
 
     model = create_CNN_RNN_2(only_safe_genres=True, input_shape=INPUT_SHAPE_5S, learning_rate=learning_rate)
     X_train, y_train = spec_target_from(train_ids, on_5s=True, filter_safe_genre=True)
-    history = model_fit(model, X_train, y_train, epochs=epochs, batch_size=batch_size, callbacks=[check(model_name)])
+    history = model_fit(
+        model, X_train, y_train,
+        epochs=epochs, batch_size=batch_size, patience=patience,
+        callbacks=[check(model_name)])
     return history
