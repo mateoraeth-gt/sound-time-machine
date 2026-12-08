@@ -15,10 +15,8 @@ from sound_time_machine.model_training.registery import(
     save_ids_set,
     model_exists,
 )
-from sound_time_machine.model_creation.creation import (
-    initialize_first_model,
+from sound_time_machine.model_creation.decade_cnn import (
     build_decade_cnn_01,
-    build_cpu_decade_cnn,
 )
 from sound_time_machine.model_training.train_test_split import TrainTestSplit
 from sound_time_machine.params import *
@@ -87,13 +85,15 @@ def train_and_save_model(*,
     split = TrainTestSplit(strategy="basic",)
     train_ids, test_ids = split.split_ids(ids=valid_ids)
 
+    histories = []
+
     # Train Model
     for i in range(int(len(train_ids)/batch_size)):
         # Save model at each batch in case it crash,
         # we still have a partially train model
-        if i % dump_frequency == 0:
-            if save:
-                save_model(model, model_name, target)
+        # if i % dump_frequency == 0:
+        if save:
+            save_model(model, model_name + f"_batch_{i}", target)
 
         # select the batch
         ids = dtf_metadata[DEEZER_ID][i * batch_size: (i+1) * batch_size]
@@ -103,7 +103,8 @@ def train_and_save_model(*,
 
         if len(X) != 0:
             # train
-            model_fit(model, X, y)
+            history = model_fit(model, X, y)
+            histories.append(history)
 
     # Save model
     if save:
