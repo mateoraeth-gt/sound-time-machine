@@ -1,10 +1,14 @@
 from keras import Sequential, Input, layers
 from keras.layers import Conv2D, MaxPool2D, Flatten, Dense, LSTM, Dropout
+from keras.optimizers import Adam
 
 from sound_time_machine.params import *
 
 # Baseline model
 # INPUT_SHAPE, INPUT_SHAPE_30S et INPUT_SHAPE_5S sont dans params.py
+
+def create_optimizer(*, learning_rate=0.01):
+    return Adam(learning_rate=learning_rate)
 
 
 def last_layer(target=TARGET, *, only_safe_genres=False):
@@ -40,7 +44,7 @@ def initialize_first_model(target=TARGET, input_shape=INPUT_SHAPE):
 
     model.compile(
         loss='categorical_crossentropy',
-        optimizer='adam',
+        optimizer=create_optimizer(),
         metrics=['accuracy']
     )
 
@@ -63,8 +67,8 @@ def create_RNN_01(*, target=TARGET,  only_safe_genres=False, input_shape=INPUT_S
 
     model.compile(
         loss='categorical_crossentropy',
-        optimizer='adam',
-        metrics=['accuracy']
+        optimizer=create_optimizer(learning_rate=0.001),
+        metrics=['accuracy'],
     )
 
     return model
