@@ -157,32 +157,42 @@ def features_encoding(X: list, input: str = SPECTROGRAM):
     if len(X) == 0:
         return X
 
-    if input == "MP3":
+    if input == MP3:
         # First we build the spectograms
         X_fourier = (np.array([signal_to_mel_spectrogram(x) for x in X]))
     else:
-        X_fourier = X
-    X_fourier_scaled = X_fourier / X_fourier.min()
+        X_fourier = np.array(X)
+
+    X_min = X_fourier.min()
+    X_max = X_fourier.max()
+    X_fourier_scaled = (X_fourier - X_min) / (X_max - X_min + 1e-8)
+
     return X_fourier_scaled
 
 def get_categories(target: str, filter_safe: bool = False):
     if filter_safe:
-        return SAFE_GENRES if target == TARGET_GENRE else TARGET_GENRES
+        return SAFE_GENRES if target == TARGET_GENRE else SAFE_DECADES
     else:
         return TARGET_GENRES if target == TARGET_GENRE else TARGET_DECADES
 
 
-def target_encoding(y=pd.DataFrame, *, target=TARGET_GENRE, filter_safe = False):
+def target_encoding(y=pd.DataFrame, *, target=TARGET_GENRE, filter_safe : bool = False):
     '''
     Categorical encoding for targets
     '''
     target_column = "genre_deezer" if target == TARGET_GENRE else target
-    target_categories = get_categories(target=target, filter_safe=filter_safe)
+    target_categories = get_categories(target=target_column, filter_safe=filter_safe)
+    target_categories = [str(t) for t in target_categories]
+
+    print(f"Target Encoding is done with : {target_categories}, {type(target_categories[0])}")
+
+    y[target_column] = y[target_column].astype(str)
+    print(f"Our target values in y are: {y[target].unique().tolist()}")
 
     encoder = LabelEncoder()
-
     encoder.fit(target_categories)
     y_encoded = to_categorical(encoder.transform(y[target_column]), num_classes=len(target_categories))
+
 
     return y_encoded
 
@@ -197,7 +207,7 @@ def sample_target(ids, target: str = TARGET):
     mask = metadata_df[DEEZER_ID].isin(ids)
     return metadata_df[mask][[DEEZER_ID, target]]
 
-def feature_target_from(ids, from_local=False, target: str = TARGET, input: str = SPECTROGRAM, on_5s: bool = False):
+def feature_target_from(ids, from_local=False, target: str = TARGET, input: str = SPECTROGRAM, on_5s: bool = False, filter_safe: bool = False):
     if from_local:
         X, y = lc.load_data_from_ids(ids, target=target, input=input, on_5s=on_5s)
     else:
@@ -212,10 +222,7 @@ def feature_target_from(ids, from_local=False, target: str = TARGET, input: str 
 
     X2 = features_encoding(X, input=input)
 
-    try:
-        X2 = expand_dims(X2, 3)
-    except Exception as exc:
-        print("stop")
+    X2 = expand_dims(X2, 3)
 
-    y = target_encoding(y, target=target)
+    y = target_encoding(y=y, target=target, filter_safe=filter_safe)
     return X2, y
