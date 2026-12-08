@@ -129,15 +129,21 @@ def load_spectrograms_from_ids(
     res = []
 
     if on_5s:
-       ids = get_ids_on_5s(ids)
+       cut_ids = get_ids_on_5s(ids)
 
-    for id in ids:
+    for id in cut_ids:
         file_path = f'{DATA_MEL_SPEC_PATH}/{id}.npy'
         try:
             content = np.load(file_path)
             shapes.append(content.shape)
             res.append(content)
-            found_ids.append(id)
+
+            original_id = id
+            if on_5s:
+                original_id = int(id.split("_")[0])
+
+            found_ids.append(original_id)
+
         except Exception as exc:
             print(f"!!!! Spectrogram not loaded for id: {id}.")
 
