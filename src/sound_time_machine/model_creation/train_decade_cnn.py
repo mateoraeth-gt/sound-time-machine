@@ -12,7 +12,8 @@ from sklearn.utils.class_weight import compute_class_weight
 from sklearn.metrics import classification_report, confusion_matrix
 
 from sound_time_machine.model_creation.decade_cnn import build_scalable_decade_cnn
-from sound_time_machine.data_load.filter import get_train_data
+from sound_time_machine.data_load.filter import get_train_ids_from_local
+from sound_time_machine.data_load.cloud import get_train_ids_from_cloud, load_mp3_from_ids_gcs
 from sound_time_machine.data_load.local import load_target, load_mp3_from_ids
 from sound_time_machine.data_preprocessing.preprocessing import (
     target_encoding,
@@ -59,6 +60,14 @@ def prepare_spectrograms(signals_5s: list) -> np.ndarray:
     specs_scaled = (specs - (-80.0)) / (0.0 - (-80.0) + 1e-8)
     return np.expand_dims(specs_scaled, axis=-1)
 
+def prepare_spectrograms_std(signals_5s: list) -> np.ndarray:
+    specs = np.array([signal_to_mel_spectrogram(x) for x in signals_5s], dtype=np.float32)
+    # Normalisation par échantillon (mean=0, std=1)
+    mean = np.mean(specs, axis=(1, 2), keepdims=True)
+    std = np.std(specs, axis=(1, 2), keepdims=True) + 1e-8
+    specs_scaled = (specs - mean) / std
+    return np.expand_dims(specs_scaled, axis=-1)
+
 
 def save_learning_curves(history, save_path: str):
     """Sauvegarde les courbes d'entraînement en PNG sur la VM."""
@@ -88,7 +97,7 @@ def save_learning_curves(history, save_path: str):
     print(f"Graphique sauvegardé : {save_path}")
 
 
-def main(count: int, epochs: int, batch_size: int, model_name: str):
+def main(count: int, epochs: int, batch_size: int, model_name: str, local: bool = True):
     checkpoint_dir = os.path.join(MODEL_PATH, "decade", "checkpoints", model_name)
     os.makedirs(checkpoint_dir, exist_ok=True)
 
@@ -101,13 +110,23 @@ def main(count: int, epochs: int, batch_size: int, model_name: str):
     print("GPUs détectés :", tf.config.list_physical_devices('GPU'))
 
     # 1. Récupération des IDs
-    train_ids = get_train_data(count=count, categories=SAFE_DECADES, target="decade")
+    if local:
+        print(f"IDs récupération from local data")
+        train_ids = get_train_ids_from_local(count=count, categories=SAFE_DECADES, target="decade")
+    else:
+        print(f"IDs récupération from cloud data")
+        train_ids = get_train_ids_from_cloud(count=count, categories=SAFE_DECADES, target="decade")
     print(f"IDs récupérés : {len(train_ids)} (uniques : {len(set(train_ids))})")
 
     # 2. Chargement des MP3 et des cibles
-    X_train_mp3, X_tr_ids = load_mp3_from_ids(
-        ids=train_ids, max_seconds=30, sampling_rate=22050, on_5s=False
-    )
+    if local:
+        X_train_mp3, X_tr_ids = load_mp3_from_ids(
+            ids=train_ids, max_seconds=30, sampling_rate=22050, on_5s=False
+        )
+    else:
+        X_train_mp3, X_tr_ids = load_mp3_from_ids_gcs(
+            ids=train_ids, max_seconds=30, sampling_rate=22050, on_5s=False
+        )
     y_train = load_target(X_tr_ids, "decade")
     print("\nRépartition initiale des classes :")
     print(y_train["decade"].value_counts())
@@ -144,8 +163,8 @@ def main(count: int, epochs: int, batch_size: int, model_name: str):
 
     # 7. Transformation en Mel-Spectrogrammes + Scaling
     print("Calcul des mel-spectrogrammes...")
-    X_train_train = prepare_spectrograms(X_tr_5s)
-    X_val = prepare_spectrograms(X_val_5s)
+    X_train_train = prepare_spectrograms_std(X_tr_5s)
+    X_val = prepare_spectrograms_std(X_val_5s)
     del X_tr_5s, X_val_5s
     gc.collect()
 
@@ -229,6 +248,7 @@ if __name__ == "__main__":
     parser.add_argument("--epochs", type=int, default=20, help="Nombre d'époques")
     parser.add_argument("--batch_size", type=int, default=32, help="Taille des batchs")
     parser.add_argument("--model_name", type=str, default="default_model_name", help="Nom du modèle")
+    parser.add_argument("--local", action="store_true", help="Utiliser les données locales au lieu du cloud")
 
     args = parser.parse_args()
 
@@ -239,5 +259,6 @@ if __name__ == "__main__":
         count=args.count,
         epochs=args.epochs,
         batch_size=args.batch_size,
-        model_name=args.model_name
+        model_name=args.model_name,
+        local=args.local
     )

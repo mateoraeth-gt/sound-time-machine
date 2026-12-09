@@ -63,7 +63,7 @@ def generate_balanced_train_test2(nb_ids=200, *, nb_test=1, targets=SAFE_GENRES,
     return x_train_ids, x_test_ids
 
 
-def get_train_data(count : int = 500, *, categories=SAFE_GENRES, target=TARGET_DECADE):
+def get_train_ids_from_local(count : int = 500, *, categories=SAFE_GENRES, target=TARGET_DECADE):
     """Get a list of ids from the metadata csv, filtered by the categories and the available ids in local"""
     dtf_metadata = pd.read_csv(METADATA)
 
