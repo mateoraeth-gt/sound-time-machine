@@ -1,22 +1,25 @@
 import pandas as pd
+import numpy as np
+import joblib
 
 import tensorflow as tf
 from sklearn.model_selection import train_test_split
 
 from sound_time_machine.model_creation.first_model import initialize_first_model
-from sound_time_machine.data_load.local import load_target
-from sound_time_machine.model_training.model import model_fit
-
 from sound_time_machine.data_load.local import load_data, load_target
+from sound_time_machine.data_load.cloud import get_specs
+from sound_time_machine.model_training.model import model_fit
 from sound_time_machine.data_preprocessing.preprocessing import (
     manage_signals_file_sizes,
     features_encoding,
-    target_encoding,
     expanding_dims_for_model,
 )
+from sound_time_machine.data_preprocessing.target import target_encoding
 
 from sound_time_machine.params import *
 
+SPLIT = 'split'
+ARTIST = 'artist'
 
 def evaluate_leakage_artists(
     *,
@@ -74,6 +77,28 @@ def evaluate_leakage_artists(
         f"Eval {column_name} not In Train": eval_artist_not_in_train,
     }
 
+
+def evaluate_leakgage_from_csv(model_name, split_path):
+    train_test_ids = pd.read_csv(f'../model/{split_path}')
+    test_ids = train_test_ids[train_test_ids[SPLIT] == 'test']
+    train_ids = train_test_ids[train_test_ids[SPLIT] == 'train']
+    artists_in_train = train_ids[ARTIST].unique()
+    artist_in_train_mask = test_ids[ARTIST].isin(artists_in_train)
+    test_artist_in_train_ids = test_ids[artist_in_train_mask]
+    test_unseen_artist_ids = test_ids[~artist_in_train_mask]
+
+    model = joblib.load(f'../model/genre/{model_name}.joblib')
+
+    X_unseen_artist = np.array(get_specs(test_unseen_artist_ids['deezer_id'])) / -80
+    y_unseen_artist =  np.repeat(target_encoding(test_unseen_artist_ids), 6, axis=0)
+
+    X_train_artist = np.array(get_specs(test_artist_in_train_ids['deezer_id'])) / -80
+    y_train_artist = np.repeat(target_encoding(test_artist_in_train_ids), 6, axis=0)
+
+    return {
+        'unseen':model.evaluate(X_unseen_artist, y_unseen_artist),
+        'train':model.evaluate(X_train_artist, y_train_artist)
+    }
 
 def split_by_in_or_not(df_info, X_test_encoded, y_test_encoded, y_train, y_test):
     """Identify artists which are in the train set"""
