@@ -15,7 +15,11 @@ import io
 import tempfile
 import librosa
 import numpy as np
+import pandas as pd
 from google.cloud import storage
+
+from sound_time_machine.data_load.local import get_ids_on_5s
+from sound_time_machine.params import DEEZER_ID, SAFE_GENRES, TARGET_DECADE
 
 DEFAULT_SAMPLING_RATE = 22050
 
@@ -175,6 +179,126 @@ def list_blobs(bucket_name: str = None, prefix: str = "mp3/") -> list:
     # Note: The call returns a response only when the iterator is consumed.
     return [blob.name for blob in blobs]
 
+
+def load_mp3_from_ids_gcs(
+    ids: list,
+    max_seconds: int = 30,
+    sampling_rate: int = 22050,
+    on_5s: bool = False,
+    mp3_prefix: str = "mp3"
+):
+    """
+    Télécharge et décode les MP3 directement en mémoire depuis Google Cloud Storage
+    sans écrire sur le disque local de la VM.
+    """
+    res = []
+    loaded_ids = []
+    bucket = get_bucket()
+
+    if on_5s:
+        ids = get_ids_on_5s(ids)
+
+    for song_id in ids:
+        blob_path = f"{mp3_prefix}/{song_id}.mp3"
+        blob = bucket.blob(blob_path)
+
+        try:
+            if not blob.exists():
+                continue
+
+            # Téléchargement dans un fichier temporaire avec extension .mp3
+            with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tmp_file:
+                tmp_path = tmp_file.name
+                blob.download_to_filename(tmp_path)
+
+            # Vérifie que le fichier n'est pas vide
+            if os.path.getsize(tmp_path) == 0:
+                continue
+
+            # Décodage direct par librosa (jusqu'à max_seconds secondes)
+            signal, _ = librosa.load(
+                io.BytesIO(tmp_path),
+                sr=sampling_rate,
+                duration=max_seconds
+            )
+
+            # Vérification que le morceau dure bien plus de 10 secondes
+            if len(signal) > 10 * sampling_rate:
+                res.append(signal)
+                loaded_ids.append(song_id)
+
+        except Exception as e:
+            print(f"Erreur GCS sur {blob_path} : {e}")
+            continue
+
+    return res, loaded_ids
+
+from sound_time_machine.params import METADATA, DEEZER_ID, SAFE_GENRES, TARGET_DECADE
+
+
+def get_available_ids_from_cloud(
+    bucket_name: str = "sound-time-machine-wagon",
+    mp3_prefix: str = "mp3/"
+) -> set:
+    """
+    Liste tous les fichiers .mp3 présents dans le bucket GCS et retourne l'ensemble des IDs (int).
+    """
+    client = storage.Client()
+    blobs = client.list_blobs(bucket_name, prefix=mp3_prefix)
+
+    available_ids = set()
+    for blob in blobs:
+        if blob.name.endswith(".mp3"):
+            # Extrait "123456" depuis "mp3/123456.mp3"
+            filename = os.path.basename(blob.name)
+            id_str = os.path.splitext(filename)[0]
+            try:
+                available_ids.add(int(id_str))
+            except ValueError:
+                # Si les IDs dans votre CSV sont des chaînes de caractères (str), gardez id_str
+                available_ids.add(id_str)
+
+    return available_ids
+
+
+def get_train_ids_from_cloud(
+    count: int = 500,
+    *,
+    categories=SAFE_GENRES,
+    target=TARGET_DECADE,
+    bucket_name: str = "sound-time-machine-wagon",
+    mp3_prefix: str = "mp3/"
+) -> list:
+    """
+    Get a list of ids from the metadata csv, filtered by the categories
+    and the available ids in the Google Cloud Storage bucket.
+    """
+    bucket = get_bucket()
+
+    # 1. Téléchargement et lecture de metadata.csv en mémoire
+    metadata_blob_path = "metadata.csv"
+    metadata_bytes = bucket.blob(metadata_blob_path).download_as_bytes()
+    dtf_metadata = pd.read_csv(io.BytesIO(metadata_bytes))
+
+    # 1. Récupération des IDs disponibles dans le bucket GCS
+    available_ids = get_available_ids_from_cloud(bucket_name=bucket_name, mp3_prefix=mp3_prefix)
+
+    # 2. Filtrage sur les IDs présents dans le cloud
+    mask = dtf_metadata[DEEZER_ID].isin(available_ids)
+    dtf_filtered = dtf_metadata[mask]
+
+    # 3. Filtrage sur les catégories demandées (ex: SAFE_DECADES)
+    mask = dtf_filtered[target].isin(categories)
+    dtf_filtered = dtf_filtered[mask]
+
+    print(f"Found {len(dtf_filtered)} ids for categories {categories} in cloud bucket '{bucket_name}'")
+
+    # 4. Échantillonnage sécurisé (évite le crash ValueError si count > len(dtf_filtered))
+    sample_size = min(count, len(dtf_filtered))
+    ids = dtf_filtered[DEEZER_ID].sample(n=sample_size, random_state=42).tolist()
+
+    print(f"Selected {len(ids)} ids for categories {categories} from cloud data")
+    return ids
 
 # Spectogrammes
 
