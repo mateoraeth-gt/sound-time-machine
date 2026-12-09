@@ -1,7 +1,9 @@
 import os
 import gc
 import argparse
+import sys
 import numpy as np
+import joblib
 import matplotlib.pyplot as plt
 import tensorflow as tf
 from keras.callbacks import ModelCheckpoint, EarlyStopping, ReduceLROnPlateau
@@ -19,6 +21,20 @@ from sound_time_machine.data_preprocessing.preprocessing import (
 )
 from sound_time_machine.params import SAFE_DECADES, MODEL_PATH
 
+class TeeLogger:
+    """Duplique les sorties console (print et erreurs) vers un fichier log en temps réel."""
+    def __init__(self, log_filepath: str):
+        self.terminal = sys.stdout
+        self.log_file = open(log_filepath, "a", encoding="utf-8")
+
+    def write(self, message):
+        self.terminal.write(message)
+        self.log_file.write(message)
+        self.log_file.flush()  # Écrit immédiatement sur le disque (crucial si crash)
+
+    def flush(self):
+        self.terminal.flush()
+        self.log_file.flush()
 
 def split_songs_into_5s_chunks(signals: list, labels: np.ndarray, sr: int = 22050, n_chunks: int = 5):
     """Découpe chaque chanson de 30s en n_chunks extraits de 5s."""
@@ -73,6 +89,14 @@ def save_learning_curves(history, save_path: str):
 
 
 def main(count: int, epochs: int, batch_size: int, model_name: str):
+    checkpoint_dir = os.path.join(MODEL_PATH, "decade", "checkpoints", model_name)
+    os.makedirs(checkpoint_dir, exist_ok=True)
+
+    log_path = os.path.join(checkpoint_dir, f"{model_name}.log")
+    logger = TeeLogger(log_path)
+    sys.stdout = logger
+    sys.stderr = logger
+
     print(f"=== Lancement de {model_name} (count={count}) ===")
     print("GPUs détectés :", tf.config.list_physical_devices('GPU'))
 
@@ -142,9 +166,6 @@ def main(count: int, epochs: int, batch_size: int, model_name: str):
     model.summary()
 
     # 10. Callbacks et entraînement
-    checkpoint_dir = os.path.join(MODEL_PATH, "decade", "checkpoints", model_name)
-    os.makedirs(checkpoint_dir, exist_ok=True)
-
     callbacks = [
         ModelCheckpoint(
             filepath=os.path.join(checkpoint_dir, f"{model_name}_{{epoch:02d}}.keras"),
@@ -195,7 +216,7 @@ def main(count: int, epochs: int, batch_size: int, model_name: str):
 
     # Sauvegarde du modèle final et des courbes
     final_model_path = os.path.join(checkpoint_dir, f"{model_name}_final.joblib")
-    model.save(final_model_path)
+    joblib.dump(model, final_model_path)
     print(f"Modèle sauvegardé : {final_model_path}")
 
     plot_path = os.path.join(checkpoint_dir, f"{model_name}_curves.png")
@@ -207,9 +228,13 @@ if __name__ == "__main__":
     parser.add_argument("--count", type=int, default=500, help="Nombre de chansons à charger")
     parser.add_argument("--epochs", type=int, default=20, help="Nombre d'époques")
     parser.add_argument("--batch_size", type=int, default=32, help="Taille des batchs")
-    parser.add_argument("--model_name", type=str, default="cnn_5s_safe_cat_decades", help="Nom du modèle")
+    parser.add_argument("--model_name", type=str, default="default_model_name", help="Nom du modèle")
 
     args = parser.parse_args()
+
+    if args.model_name == "default_model_name":
+        args.model_name = f"cnn_5s_safe_cat_decades_{args.count}_{args.epochs}ep_{args.batch_size}bs"
+
     main(
         count=args.count,
         epochs=args.epochs,

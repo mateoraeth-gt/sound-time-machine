@@ -65,7 +65,7 @@ def build_cpu_decade_cnn(target: str = TARGET_GENRE, input_shape=INPUT_SHAPE):
 
 
 
-def build_scalable_decade_cnn(input_shape=(128, 216, 1), num_classes=8):
+def build_scalable_decade_cnn(input_shape=(128, 216, 1), num_classes=7):
     inputs = layers.Input(shape=input_shape)
 
     # Bloc 1 : Détection des textures fines (128x216 -> 64x108)
