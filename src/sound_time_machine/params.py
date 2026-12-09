@@ -86,5 +86,9 @@ INPUT_SHAPE = INPUT_SHAPE_5S       # celle utilisée par défaut
 AUTOTUNE = AUTOTUNE
 BATCH_SIZE = 8
 
-# Strategy
+# Split Strategy
 BASIC = "basic"
+
+# Aggregation in predict strategy
+MEAN = "mean"
+VOTE = "vote"

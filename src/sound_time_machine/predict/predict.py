@@ -1,13 +1,30 @@
+import numpy as np
 import pandas as pd
 import argparse
 
-from sound_time_machine.params import TARGET_GENRES, TARGET_GENRE
+from sound_time_machine.params import *
 from sound_time_machine.data_load.local import load_data
 from sound_time_machine.data_preprocessing.preprocessing import (
     features_encoding,
     expand_dims,
 )
 from sound_time_machine.model_training.registery import load_model
+
+
+def aggregate_predictions(predictions: list[float], strategy=MEAN):
+    if strategy == MEAN:
+        # aggregate_predictions([[0.2, 0.8], [0.1, 0.9]], VOTE) == [0.15, 0.85]
+        return np.array(predictions).mean(axis=0)
+    if strategy == VOTE:
+        # aggregate_predictions([[0.2, 0.8], [0.1, 0.9], [0.9, 0.1]], VOTE) == [0.15, 0.85]
+        bests = np.array(predictions).argmax(axis=1)
+        most_frequent_best = np.bincount(bests).argmax()
+        predictions_with_best = [
+            prediction
+            for (i, prediction) in enumerate(predictions)
+            if bests[i] == most_frequent_best
+            ]
+        return aggregate_predictions(predictions_with_best, MEAN)
 
 
 def predict(model, data):
