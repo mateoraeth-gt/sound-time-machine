@@ -2,96 +2,60 @@
 FastAPI application for serving our sound machine model.
 """
 
-import os
-import json
-from pathlib import Path
-from fastapi import FastAPI, File, UploadFile
-import librosa
+import tempfile
+from typing import Literal
+
 import joblib
-import numpy as np
-
-from sound_time_machine.data_preprocessing.preprocessing import features_encoding
-from sound_time_machine.predict.predict import load_data, load_model, predict, predict_dataFrame
+import librosa
+from fastapi import FastAPI, File, UploadFile
 from keras.ops import expand_dims
-from sound_time_machine.model_training.registery import download_blob
-from sound_time_machine.params import TARGET_GENRES, MODEL_PATH, BUCKET, MP3, TARGET_DECADES
 
-BLOB_NAME = "model/genre/cnn_5s_v2_mateo.joblib"
-SAVE_DIR = Path("/tmp/uploads")
-SAVE_DIR.mkdir(parents=True, exist_ok=True)
+from sound_time_machine.data_load.cloud import download_blob
+from sound_time_machine.data_preprocessing.preprocessing import features_encoding
+from sound_time_machine.params import BUCKET, MP3, SAFE_DECADES, TARGET_GENRES
+from sound_time_machine.predict.predict import aggregate_predictions, predict
 
-# FastAPI instance
+
+# Modèles disponibles : fichier dans le bucket et étiquettes associées
+MODELS = {
+    "genre": {"blob": "model/genre/cnn_5s_v2_mateo.joblib", "labels": TARGET_GENRES},
+    "decade": {"blob": "model/decade/cnn_5s_safe_cat_decades_final.joblib", "labels": SAFE_DECADES},
+}
+
+# Téléchargement et chargement de chaque modèle au démarrage
+for name, config in MODELS.items():
+    local_path = f"/tmp/{name}.joblib"
+    download_blob(bucket_name=BUCKET, source_blob_name=config["blob"], destination_file_name=local_path)
+    config["model"] = joblib.load(local_path)
+
 app = FastAPI()
 
-# Load Model from Bucket
 
-local_path_genre = "./model/genre/cnn_5s_v2_mateo.joblib"
-local_path_decade = "./model/decade/cnn_model_5s_aline_two_cat_batch_14.joblib"
-
-download_blob(
-    bucket_name=BUCKET,
-    source_blob_name=BLOB_NAME,
-    destination_file_name=str(local_path_genre),
-)
-
-app.state.model_genre = joblib.load(local_path_genre)
-app.state.model_decade = joblib.load(local_path_decade)
-
-
-# Root endpoint
 @app.get("/")
 def root():
     """Root endpoint returning a greeting."""
-    return {"greeting": "hello"}
-
-# Dummy endpoint
-@app.get("/dummy")
-def dummy(number: int):
-    """Dummy endpoint that returns the square of the input number."""
-    return {"result": number ** 2}
-
-# Predict endpoint from local data & model
-
-@app.get("/predict")
-def predict_genre(path: str):
-    """Fonction de prediction à partir d'un mp3 local"""
-    samples = [librosa.load(path)[0]]
-
-    music_mel_spec = features_encoding(samples, input="mp3")
-    scaled_spec = expand_dims(music_mel_spec, 3)
-
-    pred = predict(model=app.state.model_genre, data=scaled_spec)
-    dict_res = dict(zip(TARGET_GENRES, pred.flatten().tolist()))
-    dict_res = dict((sorted(dict_res.items(), key=lambda item: item[1], reverse=True)))
-    return dict_res
+    return {"greeting": "hello", "models": list(MODELS)}
 
 
-# Predict endpoint getting mp3 files
-@app.post("/predict_from_mp3_files")
-async def get_mp3(mp3: UploadFile = File(...)):
-    file_path = SAVE_DIR / mp3.filename
-    with open(file_path, "wb") as f:
-        f.write(await mp3.read())
-    return predict_genre(str(file_path))
+@app.post("/predict/{target}")
+async def predict_from_samples(target: Literal["genre", "decade"], samples: list[UploadFile] = File(...)):
+    """Prédit le genre ou la décennie à partir d'un ou plusieurs extraits de 5 s."""
+    signals = []
+    for sample in samples:
+        with tempfile.NamedTemporaryFile(suffix=".mp3") as tmp:
+            tmp.write(await sample.read())
+            tmp.flush()
+            signal = librosa.load(tmp.name)[0]
+        signals.append(signal)
 
-# Predict decade from mp3 files
+    # Encoding
+    spectrograms = features_encoding(signals, input=MP3)
+    spectrograms = expand_dims(spectrograms, 3)
 
-@app.get("/predict_decade")
-def predict_decade(path: str):
-    """Fonction de prediction à partir d'un test local"""
-    samples = [librosa.load(path)[0]]
+    # Prédictions du modèle
+    preds = predict(model=MODELS[target]["model"], data=spectrograms)
+    final_pred = aggregate_predictions(preds, strategy="vote")
 
-    music_mel_spec = features_encoding(samples, input="mp3")
-    scaled_spec = expand_dims(music_mel_spec, 3)
-
-    pred = predict(model=app.state.model_decade, data=scaled_spec)
-    dict_res = dict(zip(TARGET_DECADES, pred.flatten().tolist()))
-    dict_res = dict((sorted(dict_res.items(), key=lambda item: item[1], reverse=True)))
-    return dict_res
-
-@app.post("/predict_decade_from_mp3_files")
-async def get_mp3(mp3: UploadFile = File(...)):
-    file_path = SAVE_DIR / mp3.filename
-    with open(file_path, "wb") as f:
-        f.write(await mp3.read())
-    return predict_decade(str(file_path))
+    # Format Json pour API
+    scores = dict(zip(MODELS[target]["labels"], final_pred.tolist()))
+    return dict(sorted(scores.items(), key=lambda item: item[1], reverse=True))
