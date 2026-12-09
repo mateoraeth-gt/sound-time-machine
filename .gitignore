@@ -102,6 +102,7 @@ model/*
 *.parquet
 *.mp3
 *.npy
+*.keras
 
 # Mac user
 .DS_Store
