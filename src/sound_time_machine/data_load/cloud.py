@@ -215,9 +215,9 @@ def load_mp3_from_ids_gcs(
             if os.path.getsize(tmp_path) == 0:
                 continue
 
-            # Décodage direct par librosa (jusqu'à max_seconds secondes)
+            # Décodage direct par librosa à partir du chemin du fichier (et NON BytesIO)
             signal, _ = librosa.load(
-                io.BytesIO(tmp_path),
+                tmp_path,
                 sr=sampling_rate,
                 duration=max_seconds
             )
