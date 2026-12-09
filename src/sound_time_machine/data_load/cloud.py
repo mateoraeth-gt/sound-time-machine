@@ -178,20 +178,20 @@ def list_blobs(bucket_name: str = None, prefix: str = "mp3/") -> list:
 
 # Spectogrammes
 
-def name_to_spec(name, bucket):
-    blob = bucket.blob(name)
+def get_spec(path:str, bucket):
+    blob = bucket.blob(path)
     data = blob.download_as_bytes()
     return np.load(io.BytesIO(data))
 
-def load_specs(ids=[], *, on_5s: bool = True):
+def get_specs(ids=[], *, on_5s: bool = True):
     bucket = get_bucket()
     specs = []
     for id in ids:
         if on_5s:
             for i in range(6):
-                specs.append(name_to_spec(f"melspec_5s/{id}_6_{i}.npy", bucket))
+                specs.append(get_spec(f"melspec_5s/{id}_6_{i}.npy", bucket))
         else:
-            specs.append(name_to_spec(f"melspec/{id}_.npy", bucket))
+            specs.append(get_spec(f"melspec/{id}_.npy", bucket))
     return specs
 
 
