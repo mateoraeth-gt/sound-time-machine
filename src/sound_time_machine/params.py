@@ -32,6 +32,7 @@ TARGET_GENRES = [
 ]
 
 TARGET_DECADES = [1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020]
+# TARGET_DECADES = [1970, 2020]
 
 SAFE_GENRES = [genre for genre in TARGET_GENRES if genre not in ['Autre', 'Monde']]
 SAFE_DECADES = [decade for decade in TARGET_DECADES if decade not in [1930, 1940, 1950]]
