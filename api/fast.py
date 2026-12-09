@@ -16,7 +16,7 @@ from keras.ops import expand_dims
 from sound_time_machine.model_training.registery import download_blob
 from sound_time_machine.params import TARGET_GENRES, MODEL_PATH, BUCKET, MP3, TARGET_DECADES
 
-BLOB_NAME = "model/genre/CNN-model.joblib.joblib"
+BLOB_NAME = "model/genre/cnn_5s_v2_mateo.joblib"
 SAVE_DIR = Path("/tmp/uploads")
 SAVE_DIR.mkdir(parents=True, exist_ok=True)
 
