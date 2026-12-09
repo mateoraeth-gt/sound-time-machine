@@ -168,8 +168,8 @@ def features_encoding(X: list, input: str = SPECTROGRAM):
     else:
         X_fourier = np.array(X)
 
-    X_min = X_fourier.min()
-    X_max = X_fourier.max()
+    X_min = -80
+    X_max = 0
     X_fourier_scaled = (X_fourier - X_min) / (X_max - X_min + 1e-8)
 
     return X_fourier_scaled

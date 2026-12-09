@@ -61,3 +61,30 @@ def generate_balanced_train_test2(nb_ids=200, *, nb_test=1, targets=SAFE_GENRES,
     dtf_2_cat = pd.concat([dtf_cat_1, dtf_cat_2]).reset_index(drop=True)
     x_test_ids = dtf_2_cat[DEEZER_ID].unique().tolist()
     return x_train_ids, x_test_ids
+
+
+def get_train_data(count : int = 500, *, categories=SAFE_GENRES, target=TARGET_DECADE):
+    """Get a list of ids from the metadata csv, filtered by the categories and the available ids in local"""
+    dtf_metadata = pd.read_csv(METADATA)
+
+    # ids available in local
+    available_ids = get_available_ids(DATA_MP3_PATH)
+
+    # Filter the metadata dataframe to only include rows with available ids and the specified categories
+    mask = dtf_metadata[DEEZER_ID].isin(available_ids)
+    dtf_filtered = dtf_metadata[mask]
+
+    # Filter the dataframe to only include rows with the specified categories
+    mask = dtf_filtered[target].isin(categories)
+    dtf_filtered = dtf_filtered[mask]
+
+    print(f"Found {len(dtf_filtered)} ids for categories {categories} in local data")
+
+    ids = dtf_filtered[DEEZER_ID].sample(n=count, random_state=42).tolist()
+
+    # Note:
+    # Que fait sample si on a moins de count ids disponibles ? il renvoie tous les ids disponibles, donc c'est ok
+    # Est ce il renvoie moins d'ids du coup ? Oui, il renvoie les ids disponibles
+
+    print(f"Found {len(ids)} ids for categories {categories} in local data")
+    return ids
